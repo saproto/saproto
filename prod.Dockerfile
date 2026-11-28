@@ -1,7 +1,4 @@
 FROM serversideup/php:8.5-fpm-nginx AS vendor
-USER root
-RUN install-php-extensions gd exif calendar
-USER www-data
 
 COPY --chown=www-data:www-data composer.json composer.lock ./
 RUN composer install \
@@ -9,7 +6,8 @@ RUN composer install \
     --no-dev \
     --no-autoloader \
     --no-scripts \
-    --prefer-dist
+    --prefer-dist \
+    --ignore-platform-reqs
 
 FROM serversideup/php:8.5-fpm-nginx AS assets
 USER root
