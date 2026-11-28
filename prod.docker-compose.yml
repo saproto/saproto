@@ -1,0 +1,34 @@
+services:
+  php:
+    build:
+      context: .
+      dockerfile: prod.Dockerfile
+    image: 'my-app:latest'
+    environment:
+      AUTORUN_ENABLED: 'true'
+      NGINX_FASTCGI_BUFFER_SIZE: 32k
+      NGINX_FASTCGI_BUFFERS: '16 16k'
+    expose:
+      - '8080'
+    restart: unless-stopped
+
+  scheduler:
+    image: 'my-app:latest'
+    command:
+      - php
+      - artisan
+      - schedule:work
+    stop_signal: SIGTERM
+    healthcheck:
+      test: [ "CMD", "healthcheck-schedule" ]
+      start_period: 10s
+    restart: unless-stopped
+
+  queue:
+    image: 'my-app:latest'
+    command: [ "php", "artisan", "queue:work", "--tries=3", "--queue=high,medium,low,default" ]
+    stop_signal: SIGTERM
+    healthcheck:
+      test: ["CMD", "healthcheck-queue"]
+      start_period: 10s
+    restart: unless-stopped
