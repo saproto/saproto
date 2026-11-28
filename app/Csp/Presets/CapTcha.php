@@ -11,7 +11,6 @@ class CapTcha implements Preset
 {
     public function configure(Policy $policy): void
     {
-
         $policy->add(Directive::SCRIPT, Keyword::UNSAFE_WEB_ASSEMBLY_EXECUTION);
         $policy->add(Directive::WORKER, 'blob:');
 
