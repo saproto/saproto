@@ -4,6 +4,13 @@
     Register account
 @endsection
 
+@push('javascript')
+    <script>
+        window.CAP_CUSTOM_WASM_URL = "{{config('cap.url')}}/assets/cap_wasm_bg.wasm";
+        window.CAP_CUSTOM_HASHWX_URL = "{{config('cap.url')}}/assets/hashwx.wasm";
+    </script>
+    <script src="{{config('cap.url')}}/assets/widget.js"></script>
+@endpush
 @section('login-body')
     <form
         method="POST"
@@ -89,7 +96,7 @@
 
         <hr />
 
-        <cap-widget required id="cap" data-cap-api-endpoint="{{config('cap.api_endpoint')}}"></cap-widget>
+        <cap-widget required id="cap" data-cap-api-endpoint="{{config('cap.url')}}/{{config('cap.sitekey')}}"></cap-widget>
 
         <hr />
 

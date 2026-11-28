@@ -53,7 +53,7 @@ class AuthController extends Controller
         try {
             $response = Http::timeout(10)
                 ->asJson()
-                ->post(config('cap.siteverify_url'), [
+                ->post(config('cap.url')."/siteverify", [
                     'secret' => config('cap.secret_key'),
                     'response' => $request->string('cap-token'),
                 ]);
