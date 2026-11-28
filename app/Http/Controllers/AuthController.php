@@ -10,16 +10,17 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use PragmaRX\Google2FA\Exceptions\IncompatibleWithGoogleAuthenticatorException;
 use PragmaRX\Google2FA\Exceptions\InvalidCharactersException;
 use PragmaRX\Google2FA\Exceptions\SecretKeyTooShortException;
 use PragmaRX\Google2FA\Google2FA;
 use Symfony\Component\HttpFoundation\Response as HttpFoundationResponse;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Validation\ValidationException;
+
 class AuthController extends Controller
 {
     /**
@@ -53,11 +54,11 @@ class AuthController extends Controller
         try {
             $response = Http::timeout(10)
                 ->asJson()
-                ->post(config('cap.url')."/siteverify", [
+                ->post(config('cap.url').'/siteverify', [
                     'secret' => config('cap.secret_key'),
                     'response' => $request->string('cap-token'),
                 ]);
-        } catch (Exception $e) {
+        } catch (Exception) {
             throw ValidationException::withMessages([
                 'cap-token' => 'CAPTCHA verification failed. Please try again.',
             ]);

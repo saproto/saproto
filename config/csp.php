@@ -2,6 +2,7 @@
 
 use App\Csp\Presets\Analytics;
 use App\Csp\Presets\Basic;
+use App\Csp\Presets\CapTcha;
 use App\Csp\Presets\Discord;
 use App\Csp\Presets\FontAwesome;
 use App\Csp\Presets\Mollie;
@@ -46,6 +47,7 @@ return [
         Wrapped::class,
         Analytics::class,
         SurfConext::class,
+        CapTcha::class,
     ],
 
     /**
