@@ -10,6 +10,7 @@
             '{{ config('cap.url') }}/assets/cap_wasm_bg.wasm'
         window.CAP_CUSTOM_HASHWX_URL =
             '{{ config('cap.url') }}/assets/hashwx.wasm'
+        window.CAP_SCRIPT_NONCE = '{{ app('csp-nonce') }}'
     </script>
     <script @cspNonce src="{{ config('cap.url') }}/assets/widget.js"></script>
 @endpush
