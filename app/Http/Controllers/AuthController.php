@@ -10,8 +10,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use PragmaRX\Google2FA\Exceptions\IncompatibleWithGoogleAuthenticatorException;
 use PragmaRX\Google2FA\Exceptions\InvalidCharactersException;
@@ -46,9 +48,26 @@ class AuthController extends Controller
             'create_without_ut_account' => ['nullable'],
             'name' => ['exclude_unless:create_without_ut_account,on', 'required', 'string'],
             'calling_name' => ['exclude_unless:create_without_ut_account,on', 'required', 'string'],
-            'g-recaptcha-response' => ['required', 'captcha'],
+            'cap-token' => ['required', 'string'],
             'privacy_policy_acceptance' => ['required', 'accepted'],
         ]);
+        try {
+            $response = Http::timeout(10)
+                ->asJson()
+                ->post(config('cap.url').'/siteverify', [
+                    'secret' => config('cap.secret_key'),
+                    'response' => $request->string('cap-token'),
+                ]);
+        } catch (Exception) {
+            throw ValidationException::withMessages([
+                'cap-token' => 'CAPTCHA verification failed. Please try again.',
+            ]);
+        }
+        if (! $response->successful() || ! $response->json('success')) {
+            throw ValidationException::withMessages([
+                'cap-token' => 'CAPTCHA verification failed. Please try again.',
+            ]);
+        }
 
         // create with UT account, redirect to UT login
         if (! $request->has('create_without_ut_account')) {
