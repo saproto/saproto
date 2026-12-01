@@ -36,7 +36,7 @@
         />
 
         <title>
-            @if (! App::environment('production'))
+            @if (! App::environment('production')) 
             [{{ strtoupper(config('app.env')) }}]
             @endif S.A.
             Proto | @yield('page-title', 'Default Page Title')
@@ -67,45 +67,47 @@
 
         @yield('opengraph')
 
-        @if(Config::string('proto.analytics_url')!="")
-        <!-- OpenPanel -->
-        <script @cspNonce>
-            window.op =
-                window.op ||
-                (function () {
-                    var n = []
-                    return new Proxy(
-                        function () {
-                            arguments.length && n.push([].slice.call(arguments))
-                        },
-                        {
-                            get: function (t, r) {
-                                return 'q' === r
-                                    ? n
-                                    : function () {
-                                          n.push(
-                                              [r].concat(
-                                                  [].slice.call(arguments)
+        @if (Config::string('proto.analytics_url') != '')
+            <!-- OpenPanel -->
+            <script @cspNonce>
+                window.op =
+                    window.op ||
+                    (function () {
+                        var n = []
+                        return new Proxy(
+                            function () {
+                                arguments.length &&
+                                    n.push([].slice.call(arguments))
+                            },
+                            {
+                                get: function (t, r) {
+                                    return 'q' === r
+                                        ? n
+                                        : function () {
+                                              n.push(
+                                                  [r].concat(
+                                                      [].slice.call(arguments)
+                                                  )
                                               )
-                                          )
-                                      }
-                            },
-                            has: function (t, r) {
-                                return 'q' === r
-                            },
-                        }
-                    )
-                })()
-            window.op('init', {
-                apiUrl: '{{ Config::string('proto.analytics_url') }}',
-                clientId: '{{ Config::string('proto.analytics_client_id') }}',
-                trackScreenViews: true,
-                trackOutgoingLinks: true,
-                trackAttributes: true,
-            })
-        </script>
-        <script src="https://openpanel.dev/op1.js" defer async></script>
-        <!-- End OpenPanel -->
+                                          }
+                                },
+                                has: function (t, r) {
+                                    return 'q' === r
+                                },
+                            }
+                        )
+                    })()
+                window.op('init', {
+                    apiUrl: '{{ Config::string('proto.analytics_url') }}',
+                    clientId:
+                        '{{ Config::string('proto.analytics_client_id') }}',
+                    trackScreenViews: true,
+                    trackOutgoingLinks: true,
+                    trackAttributes: true,
+                })
+            </script>
+            <script src="https://openpanel.dev/op1.js" defer async></script>
+            <!-- End OpenPanel -->
         @endif
     </head>
 
