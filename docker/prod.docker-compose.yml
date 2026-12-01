@@ -1,8 +1,8 @@
 services:
   php:
     build:
-      context: .
-      dockerfile: prod.Dockerfile
+      context: ./..
+      dockerfile: docker/prod.Dockerfile
     image: 'my-app:latest'
     environment:
       AUTORUN_ENABLED: 'true'
