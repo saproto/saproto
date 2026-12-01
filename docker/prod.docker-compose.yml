@@ -1,7 +1,7 @@
 services:
   php:
     build:
-      context: ./..
+      context: .
       dockerfile: docker/prod.Dockerfile
     image: 'my-app:latest'
     environment:
