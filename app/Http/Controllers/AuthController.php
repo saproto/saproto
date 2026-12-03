@@ -142,7 +142,7 @@ class AuthController extends Controller
      */
     public static function loginUser(Request $request, User $user)
     {
-        $remember = ! $user->hasRole(config('proto.tfaroles',[]));
+        $remember = ! $user->hasRole(config('proto.tfaroles', []));
         Auth::login($user, $remember);
 
         $request->session()->regenerate();
