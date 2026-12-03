@@ -64,6 +64,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $last_seen_at
+ * @property Carbon|null $forwarder_email_sent_at
  * @property string|null $birthdate
  * @property string|null $phone
  * @property string|null $diet

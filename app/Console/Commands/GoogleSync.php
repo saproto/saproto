@@ -26,6 +26,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Throwable;
@@ -528,6 +529,10 @@ class GoogleSync extends Command
                     new ForwardingAddress(['forwardingEmail' => $protoUser->email])
                 )
             );
+
+            $protoUser->update([
+                'forwarder_email_sent_at' => Date::now(),
+            ]);
 
             return;
         } finally {
