@@ -515,7 +515,11 @@ class GoogleSync extends Command
         $gmail = new Gmail($client);
         $indent = '        ';
         try {
-            $gmail->users_settings_forwardingAddresses->get('me', $protoUser->email);
+            $forwardingAddress = $gmail->users_settings_forwardingAddresses->get('me', $protoUser->email);
+            $protoUser->update([
+                'forwarding_email' => $forwardingAddress->getForwardingEmail(),
+                'forwarding_status' => $forwardingAddress->getVerificationStatus(),
+            ]);
         } catch (Throwable) {
             $this->pp(
                 $indent."<fg=yellow>+</> ✉ $protoUser->email",

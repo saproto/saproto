@@ -57,6 +57,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $name
  * @property string $calling_name
  * @property string $email
+ * @property string|null $forwarding_email
+ * @property string|null $forwarding_status
  * @property string|null $password
  * @property string|null $remember_token
  * @property Carbon|null $created_at
