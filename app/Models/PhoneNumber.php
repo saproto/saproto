@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'number',
     'number_visible',
+    'user_id',
 ])]
 class PhoneNumber extends Model
 {
