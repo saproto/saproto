@@ -69,7 +69,6 @@ use Spatie\Permission\Traits\HasRoles;
  * @property bool $keep_protube_history
  * @property bool $wizard
  * @property float|null $pref_calendar_alarm
- * @property bool $show_birthday
  * @property bool $show_achievements
  * @property bool $profile_in_almanac
  * @property bool $show_omnomcom_total
@@ -722,7 +721,6 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
             'keep_omnomcom_history' => 'boolean',
             'keep_protube_history' => 'boolean',
             'show_achievements' => 'boolean',
-            'show_birthday' => 'boolean',
             'show_omnomcom_calories' => 'boolean',
             'show_omnomcom_total' => 'boolean',
             'signed_nda' => 'boolean',

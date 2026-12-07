@@ -70,10 +70,10 @@ class HomeController extends Controller
                 ->whereHas('member', static function ($q) {
                     $q->whereNot('membership_type', MembershipTypeEnum::PENDING);
                 })
-                ->where('show_birthday', true)
                 ->whereHas('birthdate', function (Builder $q) {
                     $q->whereMonth('date', Date::now()->month)
-                        ->whereDay('date', Date::now()->day);
+                        ->whereDay('date', Date::now()->day)
+                        ->where('visible', true);
                 })
                 ->with('media')
                 ->with('member')

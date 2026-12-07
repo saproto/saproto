@@ -35,7 +35,6 @@ class UserFactory extends Factory
             'remember_token' => Str::random(10),
             'website' => fake()->url(),
             'keep_protube_history' => fake()->boolean(),
-            'show_birthday' => fake()->boolean(),
             'show_achievements' => fake()->boolean(),
             'show_omnomcom_total' => fake()->boolean(),
             'show_omnomcom_calories' => fake()->boolean(),
