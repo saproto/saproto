@@ -143,7 +143,6 @@ class UserDashboardController extends Controller
         if ($user->phone) {
             $userdata['phone'] = str_replace([' ', '-', '(', ')'], ['', '', '', ''], $request->input('phone'));
             $userdata['phone_visible'] = $request->has('phone_visible');
-            $userdata['receive_sms'] = $request->has('receive_sms');
             $validator = Validator::make($userdata, [
                 'phone' => 'required|regex:(\+[0-9]{8,16})',
             ], ['phone.regex' => 'Please enter your phone number in international format, with a plus (+) and country code: +123456789012']);

@@ -71,7 +71,6 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string|null $website
  * @property bool $phone_visible
  * @property bool $address_visible
- * @property bool $receive_sms
  * @property bool $keep_protube_history
  * @property bool $wizard
  * @property float|null $pref_calendar_alarm
@@ -692,7 +691,6 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
             'address_visible' => 'boolean',
             'pref_calendar_relevant_only' => 'boolean',
             'profile_in_almanac' => 'boolean',
-            'receive_sms' => 'boolean',
             'disable_omnomcom' => 'boolean',
             'keep_omnomcom_history' => 'boolean',
             'keep_protube_history' => 'boolean',

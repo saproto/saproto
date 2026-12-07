@@ -237,14 +237,6 @@
                                         'label' => 'Show to members',
                                     ]
                                 )
-                                @include(
-                                    'components.forms.checkbox',
-                                    [
-                                        'name' => 'receive_sms',
-                                        'checked' => $user->receive_sms,
-                                        'label' => 'Receive messages',
-                                    ]
-                                )
                             </td>
                         </tr>
                     @endif
