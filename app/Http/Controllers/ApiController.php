@@ -276,7 +276,9 @@ class ApiController extends Controller
 
     public function discordVerifyMember(string $userId): JsonResponse
     {
-        $user = User::query()->firstWhere('discord_id', $userId);
+        $user = User::query()->whereHas('discordAccount', function ($q) use ($userId) {
+            $q->where('discord_id', $userId);
+        })->first();
 
         if (! $user) {
             return new JsonResponse(['error' => 'No Proto user found with this Discord account linked.'], 404);

@@ -89,7 +89,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property bool $signed_nda
  * @property Carbon|null $deleted_at
  * @property string|null $personal_key
- * @property string|null $discord_id
+ * @property DiscordAccount|null $discordAccount
  * @property ForwarderEmail|null $forwarderEmail
  * @property-read Collection<int, Achievement> $achievements
  * @property-read int|null $achievements_count
@@ -389,6 +389,14 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
     public function forwarderEmail(): HasOne
     {
         return $this->hasOne(ForwarderEmail::class);
+    }
+
+    /**
+     * @return HasOne<DiscordAccount, $this>
+     */
+    public function discordAccount(): HasOne
+    {
+        return $this->hasOne(DiscordAccount::class);
     }
 
     /**

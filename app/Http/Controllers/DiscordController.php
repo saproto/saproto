@@ -55,14 +55,16 @@ class DiscordController extends Controller
         $userData = Http::withToken($accessTokenData->access_token)->get($apiURLBase);
         $userData = json_decode($userData);
 
-        if (User::query()->firstWhere('discord_id', $userData->id)) {
+        if (User::query()->whereHas('discordAccount', function ($q) use ($userData) {
+            $q->where('discord_id', $userData->id);
+        })->exists()) {
             session()->flash('flash_message', 'This Discord account is already linked to a user!');
 
             return to_route('user::dashboard::show');
         }
 
         $user = Auth::user();
-        $user->discord_id = $userData->id;
+        $user->discordAccount()->updateOrCreate(['user_id' => $user->id], ['discord_id' => $userData->id]);
         $user->save();
 
         session()->flash('flash_message', 'Successfully linked Discord!');
@@ -73,8 +75,7 @@ class DiscordController extends Controller
     public function discordUnlink(): RedirectResponse
     {
         $user = Auth::user();
-        $user->discord_id = null;
-        $user->save();
+        $user->discordAccount?->delete();
 
         session()->flash('flash_message', 'Discord account has been unlinked.');
 
