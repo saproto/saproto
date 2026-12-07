@@ -15,8 +15,7 @@ return new class extends Migration
         Schema::table('addresses', function (Blueprint $table) {
             $table->boolean('address_visible')->default(false)->after('country');
         });
-        $users = User::withTrashed()->whereHas('address');
-
+        $users = User::withTrashed()->whereHas('address')->get();
         foreach ($users as $user) {
             $user->address?->update(['address_visible' => $user->address_visible]);
         }
