@@ -37,7 +37,6 @@ class UserFactory extends Factory
             'phone' => fake()->e164PhoneNumber(),
             'website' => fake()->url(),
             'phone_visible' => fake()->boolean(),
-            'address_visible' => fake()->boolean(),
             'keep_protube_history' => fake()->boolean(),
             'show_birthday' => fake()->boolean(),
             'show_achievements' => fake()->boolean(),

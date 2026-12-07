@@ -67,7 +67,6 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Diet|null $diet
  * @property string|null $website
  * @property bool $phone_visible
- * @property bool $address_visible
  * @property bool $keep_protube_history
  * @property bool $wizard
  * @property float|null $pref_calendar_alarm
@@ -704,7 +703,6 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
         return [
             'deleted_at' => 'datetime',
             'phone_visible' => 'boolean',
-            'address_visible' => 'boolean',
             'pref_calendar_relevant_only' => 'boolean',
             'profile_in_almanac' => 'boolean',
             'disable_omnomcom' => 'boolean',
