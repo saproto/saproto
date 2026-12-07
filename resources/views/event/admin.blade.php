@@ -32,11 +32,11 @@
                         <table class="table">
                             <tbody>
                                 @foreach ($event->allUsers() as $user)
-                                    @if ($user->hasDiet())
+                                    @if ($user->diet)
                                         <tr>
                                             <td>{{ $user->name }}</td>
                                             <td>
-                                                {!! Markdown::convert($user->diet) !!}
+                                                {!! Markdown::convert($user->diet->diet) !!}
                                             </td>
                                         </tr>
                                     @endif
@@ -150,7 +150,7 @@
                                                             </td>
                                                             @if ($event->shouldShowDietInfo())
                                                                 <td>
-                                                                    @if ($purchase->user->hasDiet())
+                                                                    @if ($purchase->user->diet)
                                                                         <span
                                                                             class="badge bg-danger"
                                                                         >
