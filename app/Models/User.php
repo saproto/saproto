@@ -67,7 +67,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $last_seen_at
  * @property string|null $birthdate
  * @property string|null $phone
- * @property string|null $diet
+ * @property Diet|null $diet
  * @property string|null $website
  * @property bool $phone_visible
  * @property bool $address_visible
@@ -153,7 +153,6 @@ use Spatie\Permission\Traits\HasRoles;
  * @method static Builder<static>|User whereDeletedAt($value)
  * @method static Builder<static>|User whereDidStudyCreate($value)
  * @method static Builder<static>|User whereDidStudyItech($value)
- * @method static Builder<static>|User whereDiet($value)
  * @method static Builder<static>|User whereDisableOmnomcom($value)
  * @method static Builder<static>|User whereDiscordId($value)
  * @method static Builder<static>|User whereEduUsername($value)
@@ -202,7 +201,7 @@ use Spatie\Permission\Traits\HasRoles;
  */
 #[Appends(['is_member'])]
 #[Guarded(['password', 'remember_token'])]
-#[Hidden(['password', 'remember_token', 'personal_key', 'deleted_at', 'created_at', 'tfa_totp_key', 'updated_at', 'diet'])]
+#[Hidden(['password', 'remember_token', 'personal_key', 'deleted_at', 'created_at', 'tfa_totp_key', 'updated_at'])]
 #[Table(name: 'users')]
 class User extends Authenticatable implements AuthenticatableContract, CanResetPasswordContract, HasMedia, OAuthenticatable
 {
@@ -371,6 +370,14 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
     }
 
     /**
+     * @return HasOne<Diet, $this>
+     */
+    public function diet(): HasOne
+    {
+        return $this->hasOne(Diet::class);
+    }
+
+    /**
      * @return HasOne<Member, $this>
      */
     public function member(): HasOne
@@ -516,11 +523,6 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
         }
 
         return $this->website;
-    }
-
-    public function hasDiet(): bool
-    {
-        return str_replace(["\r", "\n", ' '], '', $this->diet) !== '';
     }
 
     /**

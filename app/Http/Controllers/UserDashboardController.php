@@ -181,15 +181,18 @@ class UserDashboardController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
-        $user->diet = htmlspecialchars((string) $request->input('diet'));
-        $user->save();
+        $diet = htmlspecialchars((string) $request->input('diet'));
+        if ($diet === '') {
+            $user->diet?->delete();
+        } else {
+            $user->diet()->updateOrCreate([], ['diet' => $diet]);
+        }
 
         Session::flash('flash_message', 'Your diet and allergy information has been updated.');
 
         return to_route('user::dashboard::show');
     }
 
-    /** @return View */
     public function becomeAMemberOf(): \Illuminate\Contracts\View\View|Factory
     {
         /* @var null|User $user */
