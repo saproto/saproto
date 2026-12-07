@@ -24,6 +24,7 @@ use Override;
  * @property string $country
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property bool $address_visible
  * @property-read User|null $user
  *
  * @method static AddressFactory factory($count = null, $state = [])
@@ -67,5 +68,13 @@ class Address extends Validatable
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'address_visible' => 'boolean',
+        ];
     }
 }

@@ -140,12 +140,12 @@ class UserDashboardController extends Controller
 
         $userdata['website'] = $request->input('website');
 
-        if ($user->phone) {
-            $userdata['phone'] = str_replace([' ', '-', '(', ')'], ['', '', '', ''], $request->input('phone'));
-            $userdata['phone_visible'] = $request->has('phone_visible');
-            $validator = Validator::make($userdata, [
-                'phone' => 'required|regex:(\+[0-9]{8,16})',
-            ], ['phone.regex' => 'Please enter your phone number in international format, with a plus (+) and country code: +123456789012']);
+        if ($user->phoneNumber) {
+            $phoneData['number'] = str_replace([' ', '-', '(', ')'], ['', '', '', ''], $request->input('phone'));
+            $phoneData['number_visible'] = $request->has('phone_visible');
+            $validator = Validator::make($phoneData, [
+                'number' => 'required|regex:(\+[0-9]{8,16})',
+            ], ['number.regex' => 'Please enter your phone number in international format, with a plus (+) and country code: +123456789012']);
             if ($validator->fails()) {
                 return to_route('user::dashboard::show')->withErrors($validator);
             }
@@ -168,7 +168,10 @@ class UserDashboardController extends Controller
 
         $user->fill($userdata);
         $user->save();
-
+        if (isset($phoneData)) {
+            $user->phoneNumber()->updateOrCreate(['user_id' => $user->id],
+                $phoneData);
+        }
         Session::flash('flash_message', 'Changes saved.');
 
         return to_route('user::dashboard::show');
@@ -258,7 +261,7 @@ class UserDashboardController extends Controller
             [
                 'url' => 'https://saproto.nl/go/discord',
                 'unlocked' => Auth::check() && Auth::user()->is_member,
-                'done' => Auth::check() && Auth::user()->discord_id,
+                'done' => Auth::check() && Auth::user()->discordAccount,
                 'heading' => 'Join the Discord server',
                 'icon' => 'fa-regular fa-comment',
                 'text' => 'Join our Discord server to chat with other students, play some games, send memes and more!',

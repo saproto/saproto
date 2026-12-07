@@ -57,20 +57,15 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $name
  * @property string $calling_name
  * @property string $email
- * @property string|null $forwarding_email
- * @property string|null $forwarding_status
  * @property string|null $password
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Carbon|null $forwarder_email_sent_at
  * @property Carbon|null $last_seen_at
  * @property string|null $birthdate
- * @property string|null $phone
+ * @property PhoneNumber|null $phoneNumber
  * @property Diet|null $diet
  * @property string|null $website
- * @property bool $phone_visible
- * @property bool $address_visible
  * @property bool $keep_protube_history
  * @property bool $wizard
  * @property float|null $pref_calendar_alarm
@@ -92,7 +87,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property bool $signed_nda
  * @property Carbon|null $deleted_at
  * @property string|null $personal_key
- * @property string|null $discord_id
+ * @property DiscordAccount|null $discordAccount
+ * @property ForwarderEmail|null $forwarderEmail
  * @property-read Collection<int, Achievement> $achievements
  * @property-read int|null $achievements_count
  * @property-read Address|null $address
@@ -378,11 +374,35 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
     }
 
     /**
+     * @return HasOne<PhoneNumber, $this>
+     */
+    public function phoneNumber(): HasOne
+    {
+        return $this->hasOne(PhoneNumber::class);
+    }
+
+    /**
      * @return HasOne<Member, $this>
      */
     public function member(): HasOne
     {
         return $this->hasOne(Member::class);
+    }
+
+    /**
+     * @return HasOne<ForwarderEmail, $this>
+     */
+    public function forwarderEmail(): HasOne
+    {
+        return $this->hasOne(ForwarderEmail::class);
+    }
+
+    /**
+     * @return HasOne<DiscordAccount, $this>
+     */
+    public function discordAccount(): HasOne
+    {
+        return $this->hasOne(DiscordAccount::class);
     }
 
     /**
@@ -575,7 +595,7 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
     public function clearMemberProfile(): void
     {
         $this->birthdate = null;
-        $this->phone = null;
+        $this->phoneNumber?->delete();
         $this->save();
     }
 
@@ -613,7 +633,7 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
      */
     protected function completedProfile(): Attribute
     {
-        return Attribute::make(get: fn (): bool => $this->birthdate !== null && $this->phone !== null);
+        return Attribute::make(get: fn (): bool => $this->birthdate !== null && $this->phoneNumber !== null);
     }
 
     /**
@@ -689,8 +709,6 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
     {
         return [
             'deleted_at' => 'datetime',
-            'phone_visible' => 'boolean',
-            'address_visible' => 'boolean',
             'pref_calendar_relevant_only' => 'boolean',
             'profile_in_almanac' => 'boolean',
             'disable_omnomcom' => 'boolean',

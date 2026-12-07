@@ -17,7 +17,7 @@ class AddressFactory extends Factory
      * @return array<string, mixed>
      */
     #[Override]
-    public function definition()
+    public function definition(): array
     {
         return [
             'street' => fake()->streetName(),
@@ -25,6 +25,7 @@ class AddressFactory extends Factory
             'zipcode' => fake()->postcode(),
             'city' => fake()->city(),
             'country' => fake()->country(),
+            'address_visible' => fake()->boolean(),
         ];
     }
 }
