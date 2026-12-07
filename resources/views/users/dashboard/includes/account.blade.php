@@ -186,7 +186,7 @@
                                 ({{ $user->address->country }})
                                 <br />
                                 <p class="text-muted">
-                                    @if ($user->address_visible)
+                                    @if ($user->address->address_visible)
                                         <i
                                             class="fas fa-user-friends fa-fw me-2"
                                         ></i>
@@ -201,7 +201,7 @@
                                         class="badge rounded-pill bg-primary float-end"
                                         href="{{ route('user::address::togglehidden') }}"
                                     >
-                                        @if ($user->address_visible)
+                                        @if ($user->address->address_visible)
                                             Hide from members.
                                         @else
                                                 Make visible to members.

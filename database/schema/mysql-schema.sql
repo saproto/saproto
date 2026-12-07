@@ -125,6 +125,7 @@ CREATE TABLE `addresses` (
   `zipcode` varchar(255) NOT NULL,
   `city` varchar(255) NOT NULL,
   `country` varchar(255) NOT NULL,
+  `address_visible` tinyint(1) NOT NULL DEFAULT 0,
   `created_at` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00',
   `updated_at` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00',
   PRIMARY KEY (`id`),
@@ -404,6 +405,20 @@ CREATE TABLE `dinnerforms` (
   PRIMARY KEY (`id`),
   KEY `dinnerforms_event_id_index` (`event_id`),
   KEY `dinnerforms_ordered_by_user_id_index` (`ordered_by_user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `discord_accounts`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `discord_accounts` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `discord_id` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `discord_accounts_user_id_foreign` (`user_id`),
+  CONSTRAINT `discord_accounts_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `emails`;
@@ -1455,7 +1470,6 @@ CREATE TABLE `users` (
   `phone` varchar(255) DEFAULT NULL,
   `website` varchar(255) DEFAULT NULL,
   `phone_visible` tinyint(1) NOT NULL DEFAULT 0,
-  `address_visible` tinyint(1) NOT NULL DEFAULT 0,
   `keep_protube_history` tinyint(1) NOT NULL DEFAULT 1,
   `pref_calendar_alarm` double DEFAULT NULL,
   `show_birthday` tinyint(1) NOT NULL DEFAULT 1,
@@ -1476,7 +1490,6 @@ CREATE TABLE `users` (
   `signed_nda` tinyint(1) NOT NULL DEFAULT 0,
   `deleted_at` timestamp NULL DEFAULT NULL,
   `personal_key` varchar(64) DEFAULT NULL,
-  `discord_id` varchar(255) DEFAULT NULL,
   `wizard` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `users_email_unique` (`email`),
@@ -1946,3 +1959,5 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_03_151810_add_f
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_192106_remove_receive_sms_from_users',220);
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_193402_create_diets_table',221);
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_202258_create_forwarder_emails_table',222);
+INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_212142_create_discord_accounts_table',223);
+INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_213858_move_address_visible_to_address_table',224);

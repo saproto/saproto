@@ -258,7 +258,7 @@ class UserDashboardController extends Controller
             [
                 'url' => 'https://saproto.nl/go/discord',
                 'unlocked' => Auth::check() && Auth::user()->is_member,
-                'done' => Auth::check() && Auth::user()->discord_id,
+                'done' => Auth::check() && Auth::user()->discordAccount,
                 'heading' => 'Join the Discord server',
                 'icon' => 'fa-regular fa-comment',
                 'text' => 'Join our Discord server to chat with other students, play some games, send memes and more!',

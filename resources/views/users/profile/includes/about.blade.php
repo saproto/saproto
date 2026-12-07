@@ -77,7 +77,7 @@
                 </p>
             @endif
 
-            @if ($user->address_visible && $user->address != null)
+            @if ($user->address?->address_visible && $user->address != null)
                 <p class="card-text ellipsis">
                     <i class="fas fa-home fa-fw me-3" aria-hidden="true"></i>
                     {{ $user->address->street }} {{ $user->address->number }},
