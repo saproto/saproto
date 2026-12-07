@@ -45,10 +45,6 @@ class AddressController extends Controller
         return self::saveAddressData($request, $address, $user);
     }
 
-    /**
-     * @param Request $request
-     * @return RedirectResponse|Factory|\Illuminate\Contracts\View\View
-     */
     public function edit(Request $request): RedirectResponse|Factory|\Illuminate\Contracts\View\View
     {
         $user = Auth::user();
