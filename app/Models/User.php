@@ -63,10 +63,9 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $updated_at
  * @property Carbon|null $last_seen_at
  * @property string|null $birthdate
- * @property string|null $phone
+ * @property PhoneNumber|null $phoneNumber
  * @property Diet|null $diet
  * @property string|null $website
- * @property bool $phone_visible
  * @property bool $keep_protube_history
  * @property bool $wizard
  * @property float|null $pref_calendar_alarm
@@ -375,6 +374,14 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
     }
 
     /**
+     * @return HasOne<PhoneNumber, $this>
+     */
+    public function phoneNumber(): HasOne
+    {
+        return $this->hasOne(PhoneNumber::class);
+    }
+
+    /**
      * @return HasOne<Member, $this>
      */
     public function member(): HasOne
@@ -588,7 +595,7 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
     public function clearMemberProfile(): void
     {
         $this->birthdate = null;
-        $this->phone = null;
+        $this->phoneNumber?->delete();
         $this->save();
     }
 
@@ -626,7 +633,7 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
      */
     protected function completedProfile(): Attribute
     {
-        return Attribute::make(get: fn (): bool => $this->birthdate !== null && $this->phone !== null);
+        return Attribute::make(get: fn (): bool => $this->birthdate !== null && $this->phoneNumber !== null);
     }
 
     /**
@@ -702,7 +709,6 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
     {
         return [
             'deleted_at' => 'datetime',
-            'phone_visible' => 'boolean',
             'pref_calendar_relevant_only' => 'boolean',
             'profile_in_almanac' => 'boolean',
             'disable_omnomcom' => 'boolean',

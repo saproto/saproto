@@ -216,7 +216,7 @@
                         </td>
                     </tr>
 
-                    @if ($user->phone)
+                    @if ($user->phoneNumber)
                         <tr>
                             <th>
                                 <label for="phone">Phone</label>
@@ -227,13 +227,13 @@
                                     class="form-control form-control-sm mb-1"
                                     id="phone"
                                     name="phone"
-                                    value="{{ $user->phone }}"
+                                    value="{{ $user->phoneNumber->number }}"
                                 />
                                 @include(
                                     'components.forms.checkbox',
                                     [
                                         'name' => 'phone_visible',
-                                        'checked' => $user->phone_visible,
+                                        'checked' => $user->phoneNumber?->number_visible,
                                         'label' => 'Show to members',
                                     ]
                                 )

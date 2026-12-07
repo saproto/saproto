@@ -31,10 +31,10 @@
         E-mail:
         <strong>{{ $user->email }}</strong>
         <br />
-        @if ($user->phone)
+        @if ($user->phoneNumber)
             Phone:
-            <strong>{{ $user->phone }}</strong>
-            @if ($user->phone_visible && $user->member)
+            <strong>{{ $user->phoneNumber->number }}</strong>
+            @if ($user->phoneNumber->number_visible && $user->member)
                 (Shown to other members.)
             @endif
 

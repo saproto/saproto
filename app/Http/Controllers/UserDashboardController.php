@@ -140,10 +140,10 @@ class UserDashboardController extends Controller
 
         $userdata['website'] = $request->input('website');
 
-        if ($user->phone) {
-            $userdata['phone'] = str_replace([' ', '-', '(', ')'], ['', '', '', ''], $request->input('phone'));
-            $userdata['phone_visible'] = $request->has('phone_visible');
-            $validator = Validator::make($userdata, [
+        if ($user->phoneNumber) {
+            $phoneData['number'] = str_replace([' ', '-', '(', ')'], ['', '', '', ''], $request->input('phone'));
+            $phoneData['number_visible'] = $request->has('phone_visible');
+            $validator = Validator::make($phoneData, [
                 'phone' => 'required|regex:(\+[0-9]{8,16})',
             ], ['phone.regex' => 'Please enter your phone number in international format, with a plus (+) and country code: +123456789012']);
             if ($validator->fails()) {
@@ -168,7 +168,9 @@ class UserDashboardController extends Controller
 
         $user->fill($userdata);
         $user->save();
-
+        if (isset($phoneData)) {
+            $user->phoneNumber->fill($phoneData);
+        }
         Session::flash('flash_message', 'Changes saved.');
 
         return to_route('user::dashboard::show');

@@ -19,9 +19,11 @@
             @endif
 
             <br />
-            @if ($user->phone)
+            @if ($user->phoneNumber)
                 <i class="fas fa-phone fa-fw me-2"></i>
-                <a href="tel:{{ $user->phone }}">{{ $user->phone }}</a>
+                <a href="tel:{{ $user->phoneNumber->number }}">
+                    {{ $user->phoneNumber->number }}
+                </a>
                 <br />
             @endif
 

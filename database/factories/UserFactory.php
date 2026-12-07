@@ -36,7 +36,6 @@ class UserFactory extends Factory
             'birthdate' => fake()->dateTimeBetween('-40 years', '-16 years')->format('Y-m-d'),
             'phone' => fake()->e164PhoneNumber(),
             'website' => fake()->url(),
-            'phone_visible' => fake()->boolean(),
             'keep_protube_history' => fake()->boolean(),
             'show_birthday' => fake()->boolean(),
             'show_achievements' => fake()->boolean(),

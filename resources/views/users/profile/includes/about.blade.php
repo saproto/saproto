@@ -70,10 +70,12 @@
                 </p>
             @endif
 
-            @if ($user->phone_visible)
+            @if ($user->phoneNumber?->number_visible)
                 <p class="card-text ellipsis">
                     <i class="fas fa-phone fa-fw me-3" aria-hidden="true"></i>
-                    <a href="tel:{{ $user->phone }}">{{ $user->phone }}</a>
+                    <a href="tel:{{ $user->phoneNumber->number }}">
+                        {{ $user->phoneNumber->number }}
+                    </a>
                 </p>
             @endif
 

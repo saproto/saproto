@@ -33,7 +33,9 @@
                             </li>
                             <li>
                                 Phone:
-                                <strong>{{ $user->phone }}</strong>
+                                <strong>
+                                    {{ $user->phoneNumber?->number }}
+                                </strong>
                             </li>
                         </ul>
 
