@@ -523,7 +523,7 @@ class GoogleSync extends Command
                 'forwarding_status' => $status,
             ]);
 
-            if ($protoUser->forwarder_email_sent_at !== null && $status === 'pending' && $protoUser->forwarder_email_sent_at->diffInDays(Date::now()) > 7) {
+            if ($status === 'pending' && ($protoUser->forwarder_email_sent_at === null || $protoUser->forwarder_email_sent_at->diffInDays(Date::now()) > 7)) {
                 $this->pp(
                     $indent."<fg=yellow>↻</> ✉ $protoUser->email",
                     function () use ($gmail, $protoUser): void {
