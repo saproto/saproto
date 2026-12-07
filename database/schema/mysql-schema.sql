@@ -125,6 +125,7 @@ CREATE TABLE `addresses` (
   `zipcode` varchar(255) NOT NULL,
   `city` varchar(255) NOT NULL,
   `country` varchar(255) NOT NULL,
+  `address_visible` tinyint(1) NOT NULL DEFAULT 0,
   `created_at` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00',
   `updated_at` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00',
   PRIMARY KEY (`id`),
@@ -1469,7 +1470,6 @@ CREATE TABLE `users` (
   `phone` varchar(255) DEFAULT NULL,
   `website` varchar(255) DEFAULT NULL,
   `phone_visible` tinyint(1) NOT NULL DEFAULT 0,
-  `address_visible` tinyint(1) NOT NULL DEFAULT 0,
   `keep_protube_history` tinyint(1) NOT NULL DEFAULT 1,
   `pref_calendar_alarm` double DEFAULT NULL,
   `show_birthday` tinyint(1) NOT NULL DEFAULT 1,
@@ -1960,3 +1960,4 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_192106_remov
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_193402_create_diets_table',221);
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_202258_create_forwarder_emails_table',222);
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_212142_create_discord_accounts_table',223);
+INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_213858_move_address_visible_to_address_table',224);
