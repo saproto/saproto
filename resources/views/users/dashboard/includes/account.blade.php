@@ -251,7 +251,7 @@
                                 class="form-control form-control-sm"
                                 id="website"
                                 name="website"
-                                value="{{ $user->website }}"
+                                value="{{ $user->website?->url }}"
                             />
                         </td>
                     </tr>
