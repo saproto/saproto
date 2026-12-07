@@ -26,6 +26,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Throwable;
@@ -516,11 +517,29 @@ class GoogleSync extends Command
         $indent = '        ';
         try {
             $forwardingAddress = $gmail->users_settings_forwardingAddresses->get('me', $protoUser->email);
+            $status = $forwardingAddress->getVerificationStatus();
             $protoUser->update([
                 'forwarding_email' => $forwardingAddress->getForwardingEmail(),
-                'forwarding_status' => $forwardingAddress->getVerificationStatus(),
+                'forwarding_status' => $status
             ]);
+
+            if ($protoUser->forwarder_email_sent_at !== null && $status === 'pending' && $protoUser->forwarder_email_sent_at->diffInDays(Date::now()) > 7) {
+                $this->pp(
+                    $indent."<fg=yellow>↻</> ✉ $protoUser->email",
+                    function () use ($gmail, $protoUser): void {
+                        $gmail->users_settings_forwardingAddresses->delete('me', $protoUser->email);
+                        $gmail->users_settings_forwardingAddresses->create(
+                            'me',
+                            new ForwardingAddress(['forwardingEmail' => $protoUser->email])
+                        );
+                        $protoUser->update([
+                            'forwarder_email_sent_at' => Date::now(),
+                        ]);
+                    }
+                );
+            }
         } catch (Throwable) {
+            //if the forwarding address does not exist, create it
             $this->pp(
                 $indent."<fg=yellow>+</> ✉ $protoUser->email",
                 fn () => $gmail->users_settings_forwardingAddresses->create(
@@ -528,6 +547,9 @@ class GoogleSync extends Command
                     new ForwardingAddress(['forwardingEmail' => $protoUser->email])
                 )
             );
+            $protoUser->update([
+                'forwarder_email_sent_at' => Date::now(),
+            ]);
 
             return;
         } finally {
