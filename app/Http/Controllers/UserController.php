@@ -67,9 +67,9 @@ class UserController extends Controller
 
         $user->password = null;
         $user->remember_token = null;
-        $user->birthdate = null;
-        $user->phoneNumber()->delete();
-        $user->website = null;
+        $user->birthdate?->delete();
+        $user->phoneNumber?->delete();
+        $user->website?->delete();
         $user->utwente_username = null;
         $user->edu_username = null;
         $user->utwente_department = null;
