@@ -1418,6 +1418,7 @@ CREATE TABLE `users` (
   `email` varchar(255) NOT NULL,
   `forwarding_email` varchar(255) DEFAULT NULL,
   `forwarding_status` varchar(255) DEFAULT NULL,
+  `forwarder_email_sent_at` date DEFAULT NULL,
   `password` varchar(255) DEFAULT NULL,
   `remember_token` varchar(100) DEFAULT NULL,
   `last_seen_at` timestamp NULL DEFAULT NULL,
@@ -1916,3 +1917,4 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_10_13_001339_add_f
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_10_13_002702_add_foreign_constraints_to_emails_events_and_email_lists',216);
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_10_13_010434_add_foreign_constraints_to_feedback',217);
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_03_142004_add_synced_forwarding_email_to_users_table',218);
+INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_03_151810_add_forwarder_email_sent_at_to_users',219);
