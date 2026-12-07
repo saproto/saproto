@@ -616,6 +616,22 @@ CREATE TABLE `feedback_votes` (
   CONSTRAINT `feedback_votes_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `forwarder_emails`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `forwarder_emails` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `forwarding_email` varchar(255) NOT NULL,
+  `forwarding_status` varchar(255) NOT NULL,
+  `forwarder_email_sent_at` date DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `forwarder_emails_user_id_foreign` (`user_id`),
+  CONSTRAINT `forwarder_emails_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `hashmap`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -1430,9 +1446,6 @@ CREATE TABLE `users` (
   `name` varchar(255) NOT NULL,
   `calling_name` varchar(255) NOT NULL,
   `email` varchar(255) NOT NULL,
-  `forwarding_email` varchar(255) DEFAULT NULL,
-  `forwarding_status` varchar(255) DEFAULT NULL,
-  `forwarder_email_sent_at` date DEFAULT NULL,
   `password` varchar(255) DEFAULT NULL,
   `remember_token` varchar(100) DEFAULT NULL,
   `last_seen_at` timestamp NULL DEFAULT NULL,
@@ -1932,3 +1945,4 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_03_142004_add_s
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_03_151810_add_forwarder_email_sent_at_to_users',219);
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_192106_remove_receive_sms_from_users',220);
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_193402_create_diets_table',221);
+INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_202258_create_forwarder_emails_table',222);
