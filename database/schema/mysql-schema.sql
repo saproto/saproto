@@ -1430,7 +1430,6 @@ CREATE TABLE `users` (
   `website` varchar(255) DEFAULT NULL,
   `phone_visible` tinyint(1) NOT NULL DEFAULT 0,
   `address_visible` tinyint(1) NOT NULL DEFAULT 0,
-  `receive_sms` tinyint(1) NOT NULL DEFAULT 0,
   `keep_protube_history` tinyint(1) NOT NULL DEFAULT 1,
   `pref_calendar_alarm` double DEFAULT NULL,
   `show_birthday` tinyint(1) NOT NULL DEFAULT 1,
@@ -1918,3 +1917,4 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_10_13_002702_add_f
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_10_13_010434_add_foreign_constraints_to_feedback',217);
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_03_142004_add_synced_forwarding_email_to_users_table',218);
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_03_151810_add_forwarder_email_sent_at_to_users',219);
+INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_192106_remove_receive_sms_from_users',220);
