@@ -520,7 +520,7 @@ class GoogleSync extends Command
             $status = $forwardingAddress->getVerificationStatus();
             $protoUser->update([
                 'forwarding_email' => $forwardingAddress->getForwardingEmail(),
-                'forwarding_status' => $status
+                'forwarding_status' => $status,
             ]);
 
             if ($protoUser->forwarder_email_sent_at !== null && $status === 'pending' && $protoUser->forwarder_email_sent_at->diffInDays(Date::now()) > 7) {
@@ -539,7 +539,7 @@ class GoogleSync extends Command
                 );
             }
         } catch (Throwable) {
-            //if the forwarding address does not exist, create it
+            // if the forwarding address does not exist, create it
             $this->pp(
                 $indent."<fg=yellow>+</> ✉ $protoUser->email",
                 fn () => $gmail->users_settings_forwardingAddresses->create(
