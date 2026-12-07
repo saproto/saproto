@@ -62,7 +62,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $last_seen_at
- * @property string|null $birthdate
+ * @property Birthdate|null $birthdate
  * @property PhoneNumber|null $phoneNumber
  * @property Diet|null $diet
  * @property string|null $website
@@ -143,7 +143,6 @@ use Spatie\Permission\Traits\HasRoles;
  * @method static Builder<static>|User query()
  * @method static Builder<static>|User role($roles, $guard = null, $without = false)
  * @method static Builder<static>|User whereAddressVisible($value)
- * @method static Builder<static>|User whereBirthdate($value)
  * @method static Builder<static>|User whereCallingName($value)
  * @method static Builder<static>|User whereCreatedAt($value)
  * @method static Builder<static>|User whereDeletedAt($value)
@@ -374,6 +373,14 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
     }
 
     /**
+     * @return HasOne<Birthdate, $this>
+     */
+    public function birthdate(): HasOne
+    {
+        return $this->hasOne(Birthdate::class);
+    }
+
+    /**
      * @return HasOne<PhoneNumber, $this>
      */
     public function phoneNumber(): HasOne
@@ -504,7 +511,7 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
      */
     public function age(): int
     {
-        return Date::parse($this->birthdate)->age;
+        return $this->birthdate->date->age;
     }
 
     public function isInCommittee(Committee $committee): bool
@@ -594,7 +601,7 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
     /** Removes user's birthdate and phone number. */
     public function clearMemberProfile(): void
     {
-        $this->birthdate = null;
+        $this->birthdate?->delete();
         $this->phoneNumber?->delete();
         $this->save();
     }
