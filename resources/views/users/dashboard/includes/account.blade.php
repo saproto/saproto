@@ -114,13 +114,13 @@
                         <tr>
                             <th>Birthdate</th>
                             <td>
-                                {{ date('F j, Y', strtotime($user->birthdate)) }}
+                                {{ date('F j, Y', strtotime($user->birthdate->date)) }}
                                 @if ($user->is_member)
                                     @include(
                                         'components.forms.checkbox',
                                         [
                                             'name' => 'show_birthday',
-                                            'checked' => $user->show_birthday,
+                                            'checked' => $user->birthdate->visible,
                                             'label' => 'Show to members',
                                         ]
                                     )

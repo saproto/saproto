@@ -14,6 +14,7 @@ use App\Models\PhotoAlbum;
 use App\Models\User;
 use App\Models\Video;
 use App\Models\WelcomeMessage;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -70,9 +71,9 @@ class HomeController extends Controller
                     $q->whereNot('membership_type', MembershipTypeEnum::PENDING);
                 })
                 ->where('show_birthday', true)
-                ->whereHas('birthdate', function ($q){
-                  $q->whereMonth('date', Date::now()->month)
-                      ->whereDay('date', Date::now()->day);
+                ->whereHas('birthdate', function (Builder $q) {
+                    $q->whereMonth('date', Date::now()->month)
+                        ->whereDay('date', Date::now()->day);
                 })
                 ->with('media')
                 ->with('member')
