@@ -39,7 +39,6 @@ class UserFactory extends Factory
             'website' => fake()->url(),
             'phone_visible' => fake()->boolean(),
             'address_visible' => fake()->boolean(),
-            'receive_sms' => fake()->boolean(),
             'keep_protube_history' => fake()->boolean(),
             'show_birthday' => fake()->boolean(),
             'show_achievements' => fake()->boolean(),

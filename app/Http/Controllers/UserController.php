@@ -78,7 +78,6 @@ class UserController extends Controller
         $user->did_study_create = false;
         $user->phone_visible = false;
         $user->address_visible = false;
-        $user->receive_sms = false;
 
         $user->email = 'deleted-'.$user->id.'@deleted.'.config('proto.emaildomain');
 
