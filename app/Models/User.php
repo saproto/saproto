@@ -57,13 +57,10 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $name
  * @property string $calling_name
  * @property string $email
- * @property string|null $forwarding_email
- * @property string|null $forwarding_status
  * @property string|null $password
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Carbon|null $forwarder_email_sent_at
  * @property Carbon|null $last_seen_at
  * @property string|null $birthdate
  * @property string|null $phone
@@ -93,6 +90,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $deleted_at
  * @property string|null $personal_key
  * @property string|null $discord_id
+ * @property ForwarderEmail|null $forwarderEmail
  * @property-read Collection<int, Achievement> $achievements
  * @property-read int|null $achievements_count
  * @property-read Address|null $address
@@ -383,6 +381,14 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
     public function member(): HasOne
     {
         return $this->hasOne(Member::class);
+    }
+
+    /**
+     * @return HasOne<ForwarderEmail, $this>
+     */
+    public function forwarderEmail(): HasOne
+    {
+        return $this->hasOne(ForwarderEmail::class);
     }
 
     /**

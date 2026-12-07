@@ -518,12 +518,14 @@ class GoogleSync extends Command
         try {
             $forwardingAddress = $gmail->users_settings_forwardingAddresses->get('me', $protoUser->email);
             $status = $forwardingAddress->getVerificationStatus();
-            $protoUser->update([
+            $protoUser->forwarderEmail()->updateOrCreate([
+                'user_id' => $protoUser->id,
+            ], [
                 'forwarding_email' => $forwardingAddress->getForwardingEmail(),
                 'forwarding_status' => $status,
             ]);
 
-            if ($status === 'pending' && ($protoUser->forwarder_email_sent_at === null || $protoUser->forwarder_email_sent_at->diffInDays(Date::now()) > 7)) {
+            if ($status === 'pending' && ($protoUser->forwarderEmail?->forwarder_email_sent_at === null || $protoUser->forwarderEmail->forwarder_email_sent_at->diffInDays(Date::now()) > 7)) {
                 $this->pp(
                     $indent."<fg=yellow>↻</> ✉ $protoUser->email",
                     function () use ($gmail, $protoUser): void {
@@ -532,7 +534,7 @@ class GoogleSync extends Command
                             'me',
                             new ForwardingAddress(['forwardingEmail' => $protoUser->email])
                         );
-                        $protoUser->update([
+                        $protoUser->forwarderEmail?->update([
                             'forwarder_email_sent_at' => Date::now(),
                         ]);
                     }
@@ -547,7 +549,7 @@ class GoogleSync extends Command
                     new ForwardingAddress(['forwardingEmail' => $protoUser->email])
                 )
             );
-            $protoUser->update([
+            $protoUser->forwarderEmail?->update([
                 'forwarder_email_sent_at' => Date::now(),
             ]);
 
