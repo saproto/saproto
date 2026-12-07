@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * App\Models\OrderLine.
+ * App\Models\Birthdate.
  *
  * @property int $id
  * @property int|null $user_id
