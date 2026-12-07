@@ -34,7 +34,6 @@ class UserFactory extends Factory
             'password' => bcrypt(Str::random()),
             'remember_token' => Str::random(10),
             'birthdate' => fake()->dateTimeBetween('-40 years', '-16 years')->format('Y-m-d'),
-            'phone' => fake()->e164PhoneNumber(),
             'website' => fake()->url(),
             'keep_protube_history' => fake()->boolean(),
             'show_birthday' => fake()->boolean(),
