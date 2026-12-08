@@ -138,22 +138,24 @@ class UserDashboardController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        $userdata['website'] = $request->input('website');
-
-        if ($user->phone) {
-            $userdata['phone'] = str_replace([' ', '-', '(', ')'], ['', '', '', ''], $request->input('phone'));
-            $userdata['phone_visible'] = $request->has('phone_visible');
-            $userdata['receive_sms'] = $request->has('receive_sms');
-            $validator = Validator::make($userdata, [
-                'phone' => 'required|regex:(\+[0-9]{8,16})',
-            ], ['phone.regex' => 'Please enter your phone number in international format, with a plus (+) and country code: +123456789012']);
+        if ($request->has('website')) {
+            $user->website()->updateOrCreate(['user_id' => $user->id], ['url' => $request->input('website')]);
+        }
+        if ($user->phoneNumber) {
+            $phoneData['number'] = str_replace([' ', '-', '(', ')'], ['', '', '', ''], $request->input('phone'));
+            $phoneData['number_visible'] = $request->has('phone_visible');
+            $validator = Validator::make($phoneData, [
+                'number' => 'required|regex:(\+[0-9]{8,16})',
+            ], ['number.regex' => 'Please enter your phone number in international format, with a plus (+) and country code: +123456789012']);
             if ($validator->fails()) {
                 return to_route('user::dashboard::show')->withErrors($validator);
             }
         }
 
         if ($user->is_member) {
-            $userdata['show_birthday'] = $request->has('show_birthday');
+            $user->birthdate?->update([
+                'visible' => $request->has('show_birthday'),
+            ]);
             $userdata['show_omnomcom_total'] = $request->has('show_omnomcom_total');
             $userdata['show_omnomcom_calories'] = $request->has('show_omnomcom_calories');
             $userdata['show_achievements'] = $request->has('show_achievements');
@@ -169,7 +171,10 @@ class UserDashboardController extends Controller
 
         $user->fill($userdata);
         $user->save();
-
+        if (isset($phoneData)) {
+            $user->phoneNumber()->updateOrCreate(['user_id' => $user->id],
+                $phoneData);
+        }
         Session::flash('flash_message', 'Changes saved.');
 
         return to_route('user::dashboard::show');
@@ -182,15 +187,18 @@ class UserDashboardController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
-        $user->diet = htmlspecialchars((string) $request->input('diet'));
-        $user->save();
+        $diet = htmlspecialchars((string) $request->input('diet'));
+        if ($diet === '') {
+            $user->diet?->delete();
+        } else {
+            $user->diet()->updateOrCreate([], ['diet' => $diet]);
+        }
 
         Session::flash('flash_message', 'Your diet and allergy information has been updated.');
 
         return to_route('user::dashboard::show');
     }
 
-    /** @return View */
     public function becomeAMemberOf(): \Illuminate\Contracts\View\View|Factory
     {
         /* @var null|User $user */
@@ -256,7 +264,7 @@ class UserDashboardController extends Controller
             [
                 'url' => 'https://saproto.nl/go/discord',
                 'unlocked' => Auth::check() && Auth::user()->is_member,
-                'done' => Auth::check() && Auth::user()->discord_id,
+                'done' => Auth::check() && Auth::user()->discordAccount,
                 'heading' => 'Join the Discord server',
                 'icon' => 'fa-regular fa-comment',
                 'text' => 'Join our Discord server to chat with other students, play some games, send memes and more!',

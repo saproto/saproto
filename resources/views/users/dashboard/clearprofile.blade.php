@@ -28,12 +28,14 @@
                             <li>
                                 Birthdate:
                                 <strong>
-                                    {{ date('F j, Y', strtotime($user->birthdate)) }}
+                                    {{ date('F j, Y', strtotime($user->birthdate->date)) }}
                                 </strong>
                             </li>
                             <li>
                                 Phone:
-                                <strong>{{ $user->phone }}</strong>
+                                <strong>
+                                    {{ $user->phoneNumber?->number }}
+                                </strong>
                             </li>
                         </ul>
 

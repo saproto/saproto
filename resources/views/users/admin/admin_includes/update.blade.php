@@ -36,7 +36,7 @@
                         'name' => 'birthdate',
                         'label' => 'Birthday:',
                         'format' => 'date',
-                        'placeholder' => strtotime($user->birthdate),
+                        'placeholder' => strtotime($user->birthdate->date),
                     ]
                 )
             @endif

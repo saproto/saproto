@@ -26,6 +26,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Throwable;
@@ -515,8 +516,32 @@ class GoogleSync extends Command
         $gmail = new Gmail($client);
         $indent = '        ';
         try {
-            $gmail->users_settings_forwardingAddresses->get('me', $protoUser->email);
+            $forwardingAddress = $gmail->users_settings_forwardingAddresses->get('me', $protoUser->email);
+            $status = $forwardingAddress->getVerificationStatus();
+            $protoUser->forwarderEmail()->updateOrCreate([
+                'user_id' => $protoUser->id,
+            ], [
+                'forwarding_email' => $forwardingAddress->getForwardingEmail(),
+                'forwarding_status' => $status,
+            ]);
+
+            if ($status === 'pending' && ($protoUser->forwarderEmail?->forwarder_email_sent_at === null || $protoUser->forwarderEmail->forwarder_email_sent_at->diffInDays(Date::now()) > 7)) {
+                $this->pp(
+                    $indent."<fg=yellow>↻</> ✉ $protoUser->email",
+                    function () use ($gmail, $protoUser): void {
+                        $gmail->users_settings_forwardingAddresses->delete('me', $protoUser->email);
+                        $gmail->users_settings_forwardingAddresses->create(
+                            'me',
+                            new ForwardingAddress(['forwardingEmail' => $protoUser->email])
+                        );
+                        $protoUser->forwarderEmail?->update([
+                            'forwarder_email_sent_at' => Date::now(),
+                        ]);
+                    }
+                );
+            }
         } catch (Throwable) {
+            // if the forwarding address does not exist, create it
             $this->pp(
                 $indent."<fg=yellow>+</> ✉ $protoUser->email",
                 fn () => $gmail->users_settings_forwardingAddresses->create(
@@ -524,6 +549,9 @@ class GoogleSync extends Command
                     new ForwardingAddress(['forwardingEmail' => $protoUser->email])
                 )
             );
+            $protoUser->forwarderEmail?->update([
+                'forwarder_email_sent_at' => Date::now(),
+            ]);
 
             return;
         } finally {

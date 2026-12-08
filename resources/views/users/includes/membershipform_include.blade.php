@@ -2,7 +2,7 @@
 <p>
     @php
         /** @var User $user */
-        $date = new DateTime($user->birthdate);
+        $date = new DateTime($user->birthdate->date);
     @endphp
 
     <b>{{ $user->name }}</b>
@@ -59,7 +59,7 @@
     time of registration the e-mail address
     <b>{{ $user->email }}</b>
     and phone number
-    <b>{{ $user->phone }}</b>
+    <b>{{ $user->phoneNumber?->number }}</b>
     , as well as the following physical address:
 
     @php($address = $user->address)

@@ -33,7 +33,10 @@ class EventController extends Controller
 {
     public function index(Request $request): View
     {
-        $category = EventCategory::query()->find($request->input('category'));
+        $category = null;
+        if ($request->has('category')) {
+            $category = EventCategory::query()->find($request->input('category'));
+        }
 
         // if there is a category, get only the events that are in that category
         $events = Event::query()
@@ -203,8 +206,10 @@ class EventController extends Controller
 
     public function archive(Request $request, int $year): \Illuminate\Contracts\View\View|Factory
     {
-        /** @var EventCategory|null $category */
-        $category = EventCategory::query()->find($request->input('category'));
+        $category = null;
+        if ($request->has('category')) {
+            $category = EventCategory::query()->find($request->input('category'));
+        }
 
         // if there is a category, get only the events that are in that category
         $eventsPerMonth = Event::query()
