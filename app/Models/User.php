@@ -62,14 +62,13 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $last_seen_at
- * @property string|null $birthdate
+ * @property Birthdate|null $birthdate
  * @property PhoneNumber|null $phoneNumber
  * @property Diet|null $diet
  * @property Website|null $website
  * @property bool $keep_protube_history
  * @property bool $wizard
  * @property float|null $pref_calendar_alarm
- * @property bool $show_birthday
  * @property bool $show_achievements
  * @property bool $profile_in_almanac
  * @property bool $show_omnomcom_total
@@ -143,7 +142,6 @@ use Spatie\Permission\Traits\HasRoles;
  * @method static Builder<static>|User query()
  * @method static Builder<static>|User role($roles, $guard = null, $without = false)
  * @method static Builder<static>|User whereAddressVisible($value)
- * @method static Builder<static>|User whereBirthdate($value)
  * @method static Builder<static>|User whereCallingName($value)
  * @method static Builder<static>|User whereCreatedAt($value)
  * @method static Builder<static>|User whereDeletedAt($value)
@@ -159,15 +157,12 @@ use Spatie\Permission\Traits\HasRoles;
  * @method static Builder<static>|User whereName($value)
  * @method static Builder<static>|User wherePassword($value)
  * @method static Builder<static>|User wherePersonalKey($value)
- * @method static Builder<static>|User wherePhone($value)
- * @method static Builder<static>|User wherePhoneVisible($value)
  * @method static Builder<static>|User wherePrefCalendarAlarm($value)
  * @method static Builder<static>|User wherePrefCalendarRelevantOnly($value)
  * @method static Builder<static>|User whereProfileInAlmanac($value)
  * @method static Builder<static>|User whereReceiveSms($value)
  * @method static Builder<static>|User whereRememberToken($value)
  * @method static Builder<static>|User whereShowAchievements($value)
- * @method static Builder<static>|User whereShowBirthday($value)
  * @method static Builder<static>|User whereShowOmnomcomCalories($value)
  * @method static Builder<static>|User whereShowOmnomcomTotal($value)
  * @method static Builder<static>|User whereSignedNda($value)
@@ -373,6 +368,14 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
     }
 
     /**
+     * @return HasOne<Birthdate, $this>
+     */
+    public function birthdate(): HasOne
+    {
+        return $this->hasOne(Birthdate::class);
+    }
+
+    /**
      * @return HasOne<PhoneNumber, $this>
      */
     public function phoneNumber(): HasOne
@@ -511,7 +514,7 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
      */
     public function age(): int
     {
-        return Date::parse($this->birthdate)->age;
+        return $this->birthdate->date->age;
     }
 
     public function isInCommittee(Committee $committee): bool
@@ -601,7 +604,7 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
     /** Removes user's birthdate and phone number. */
     public function clearMemberProfile(): void
     {
-        $this->birthdate = null;
+        $this->birthdate?->delete();
         $this->phoneNumber?->delete();
         $this->save();
     }
@@ -722,7 +725,6 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
             'keep_omnomcom_history' => 'boolean',
             'keep_protube_history' => 'boolean',
             'show_achievements' => 'boolean',
-            'show_birthday' => 'boolean',
             'show_omnomcom_calories' => 'boolean',
             'show_omnomcom_total' => 'boolean',
             'signed_nda' => 'boolean',

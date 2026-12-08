@@ -48,7 +48,9 @@ class OmNomController extends Controller
 
         if ($store_slug === 'tipcie') {
             $minors = User::query()
-                ->where('birthdate', '>', Date::now()->subYears(18)->format('Y-m-d'))
+                ->whereHas('birthdate', function ($q) {
+                    $q->where('date', '>', Date::now()->subYears(18)->format('Y-m-d'));
+                })
                 ->whereHas('member', static function (Builder $q) {
                     $q->whereNot('membership_type', MembershipTypeEnum::PENDING)->whereNot('membership_type', MembershipTypeEnum::PET);
                 })

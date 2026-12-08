@@ -28,7 +28,7 @@
                             <li>
                                 Birthdate:
                                 <strong>
-                                    {{ date('F j, Y', strtotime($user->birthdate)) }}
+                                    {{ date('F j, Y', strtotime($user->birthdate->date)) }}
                                 </strong>
                             </li>
                             <li>

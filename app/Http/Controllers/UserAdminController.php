@@ -82,7 +82,9 @@ class UserAdminController extends Controller
         $user = User::query()->findOrFail($id);
         $user->name = $request->name;
         $user->calling_name = $request->calling_name;
-        $user->birthdate = $request->date('birthdate');
+        $user->birthdate()->updateOrCreate(['user_id' => $user->id], [
+            'date' => $request->date('birthdate'),
+        ]);
         $user->save();
 
         Session::flash('flash_message', 'User updated!');

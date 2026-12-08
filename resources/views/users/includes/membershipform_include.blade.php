@@ -2,7 +2,7 @@
 <p>
     @php
         /** @var User $user */
-        $date = new DateTime($user->birthdate);
+        $date = new DateTime($user->birthdate->date);
     @endphp
 
     <b>{{ $user->name }}</b>
