@@ -143,7 +143,7 @@ class AuthController extends Controller
     public static function loginUser(Request $request, User $user)
     {
         if ($user->hasRole(config('proto.tfaroles', []))){
-            $remember = Flase;
+            $remember = false;
         }else{
             $remember = $request->boolean('remember');
         }
