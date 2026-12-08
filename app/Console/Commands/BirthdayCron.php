@@ -24,14 +24,16 @@ class BirthdayCron extends Command
     public function handle(): int
     {
         $users = User::query()
-            ->whereMonth('birthdate', Date::now()->month)
-            ->whereDay('birthdate', Date::now()->day)
+            ->whereHas('birthdate', function (Builder $q) {
+                $q->whereMonth('date', Date::now()->month)
+                    ->whereDay('date', Date::now()->day);
+            })
             ->whereHas('member', static function (Builder $q) {
                 $q->whereNot('membership_type', MembershipTypeEnum::PENDING);
             })
             ->get();
 
-        if ($users->count() > 0) {
+        if ($users->isNotEmpty()) {
             $this->info('Sending birthday notification to '.$users->count().' people.');
 
             $adminoverview = [];

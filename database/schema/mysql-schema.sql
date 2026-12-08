@@ -187,6 +187,21 @@ CREATE TABLE `bankaccounts` (
   CONSTRAINT `bankaccounts_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `birthdates`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `birthdates` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `date` date NOT NULL,
+  `visible` tinyint(1) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `birthdates_user_id_foreign` (`user_id`),
+  CONSTRAINT `birthdates_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `codex_category`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -1481,10 +1496,8 @@ CREATE TABLE `users` (
   `last_seen_at` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00',
   `updated_at` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00',
-  `birthdate` date DEFAULT NULL,
   `keep_protube_history` tinyint(1) NOT NULL DEFAULT 1,
   `pref_calendar_alarm` double DEFAULT NULL,
-  `show_birthday` tinyint(1) NOT NULL DEFAULT 1,
   `show_achievements` tinyint(1) NOT NULL DEFAULT 1,
   `profile_in_almanac` tinyint(1) NOT NULL DEFAULT 1,
   `show_omnomcom_total` tinyint(1) NOT NULL DEFAULT 0,
@@ -1988,4 +2001,5 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_202258_creat
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_212142_create_discord_accounts_table',223);
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_213858_move_address_visible_to_address_table',224);
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_221742_create_phone_numbers_table',225);
+INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_230140_create_birthdates_table',225);
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_235622_create_websites_table',225);

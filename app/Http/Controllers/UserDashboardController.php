@@ -153,7 +153,9 @@ class UserDashboardController extends Controller
         }
 
         if ($user->is_member) {
-            $userdata['show_birthday'] = $request->has('show_birthday');
+            $user->birthdate?->update([
+                'visible' => $request->has('show_birthday'),
+            ]);
             $userdata['show_omnomcom_total'] = $request->has('show_omnomcom_total');
             $userdata['show_omnomcom_calories'] = $request->has('show_omnomcom_calories');
             $userdata['show_achievements'] = $request->has('show_achievements');
