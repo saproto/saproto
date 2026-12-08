@@ -1496,7 +1496,6 @@ CREATE TABLE `users` (
   `last_seen_at` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00',
   `updated_at` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00',
-  `website` varchar(255) DEFAULT NULL,
   `keep_protube_history` tinyint(1) NOT NULL DEFAULT 1,
   `pref_calendar_alarm` double DEFAULT NULL,
   `show_achievements` tinyint(1) NOT NULL DEFAULT 1,
@@ -1644,6 +1643,20 @@ CREATE TABLE `wallstreet_drink_prices` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `websites`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `websites` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `url` varchar(255) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `websites_user_id_foreign` (`user_id`),
+  CONSTRAINT `websites_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `withdrawals`;
@@ -1989,3 +2002,4 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_212142_creat
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_213858_move_address_visible_to_address_table',224);
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_221742_create_phone_numbers_table',225);
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_230140_create_birthdates_table',225);
+INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_235622_create_websites_table',225);

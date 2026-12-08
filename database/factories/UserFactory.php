@@ -33,7 +33,6 @@ class UserFactory extends Factory
             'email' => strtolower(Str::transliterate("{$callingName}.{$lastName}@")).fake()->freeEmailDomain(),
             'password' => bcrypt(Str::random()),
             'remember_token' => Str::random(10),
-            'website' => fake()->url(),
             'keep_protube_history' => fake()->boolean(),
             'show_achievements' => fake()->boolean(),
             'show_omnomcom_total' => fake()->boolean(),

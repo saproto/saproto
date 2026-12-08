@@ -65,7 +65,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Birthdate|null $birthdate
  * @property PhoneNumber|null $phoneNumber
  * @property Diet|null $diet
- * @property string|null $website
+ * @property Website|null $website
  * @property bool $keep_protube_history
  * @property bool $wizard
  * @property float|null $pref_calendar_alarm
@@ -171,7 +171,6 @@ use Spatie\Permission\Traits\HasRoles;
  * @method static Builder<static>|User whereUpdatedAt($value)
  * @method static Builder<static>|User whereUtwenteDepartment($value)
  * @method static Builder<static>|User whereUtwenteUsername($value)
- * @method static Builder<static>|User whereWebsite($value)
  * @method static Builder<static>|User withTrashed()
  * @method static Builder<static>|User withoutPermission($permissions)
  * @method static Builder<static>|User withoutRole($roles, $guard = null)
@@ -409,6 +408,14 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
     }
 
     /**
+     * @return HasOne<Website, $this>
+     */
+    public function website(): HasOne
+    {
+        return $this->hasOne(Website::class);
+    }
+
+    /**
      * @return HasOne<WelcomeMessage, $this>
      */
     public function welcomeMessage(): HasOne
@@ -532,20 +539,20 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
 
     public function websiteUrl(): ?string
     {
-        if (preg_match("/(?:http|https):\/\/.*/i", (string) $this->website) === 1) {
-            return $this->website;
+        if (preg_match("/(?:http|https):\/\/.*/i", (string) $this->website?->url) === 1) {
+            return $this->website?->url;
         }
 
-        return 'https://'.$this->website;
+        return 'https://'.$this->website?->url;
     }
 
     public function websiteDisplay(): ?string
     {
-        if (preg_match("/(?:http|https):\/\/(.*)/i", (string) $this->website, $matches) === 1) {
+        if (preg_match("/(?:http|https):\/\/(.*)/i", (string) $this->website?->url, $matches) === 1) {
             return $matches[1];
         }
 
-        return $this->website;
+        return $this->website?->url;
     }
 
     /**
