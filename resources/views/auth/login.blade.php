@@ -45,7 +45,9 @@
                 name="remember"
                 label="Remember me"
             />
-            <label for="remember" class="form-check-label mb-3">Remember me</label>
+            <label for="remember" class="form-check-label mb-3">
+                Remember me
+            </label>
 
             <button type="submit" class="btn btn-success btn-block mb-2">
                 <i class="fas fa-unlock me-2"></i>
