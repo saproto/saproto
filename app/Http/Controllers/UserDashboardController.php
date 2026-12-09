@@ -141,7 +141,7 @@ class UserDashboardController extends Controller
         if ($request->has('website')) {
             if ($request->input('website') !== '' && $request->input('website') !== null) {
                 $user->website()->updateOrCreate(['user_id' => $user->id], ['url' => $request->input('website')]);
-            } elseif ($request->input('website') === '' || $request->input('website') === null) {
+            } elseif ($request->input('website') === '') {
                 $user->website?->delete();
             }
         }
