@@ -139,7 +139,11 @@ class UserDashboardController extends Controller
         $user = Auth::user();
 
         if ($request->has('website')) {
-            $user->website()->updateOrCreate(['user_id' => $user->id], ['url' => $request->input('website')]);
+            if ($request->input('website') !== '' && $request->input('website') !== null) {
+                $user->website()->updateOrCreate(['user_id' => $user->id], ['url' => $request->input('website')]);
+            } elseif ($request->input('website') === '') {
+                $user->website?->delete();
+            }
         }
         if ($user->phoneNumber) {
             $phoneData['number'] = str_replace([' ', '-', '(', ')'], ['', '', '', ''], $request->input('phone'));
