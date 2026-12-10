@@ -11,14 +11,14 @@ return new class extends Migration
     {
         Schema::create('ut_logins', function (Blueprint $table) {
             $table->id();
-            $table->string('username')->nullable();
+            $table->string('username');
             $table->string('email')->nullable();
             $table->string('department')->nullable();
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
             $table->timestamps();
         });
 
-        foreach (DB::table('users')->whereNotNull('edu_username')->orWhereNotNull('utwente_username')->orWhereNotNull('utwente_department')->get() as $user) {
+        foreach (DB::table('users')->whereNotNull('edu_username')->get() as $user) {
             User::withTrashed()->findOrFail($user->id)->utLogin()->create([
                 'username' => $user->edu_username,
                 'email' => $user->utwente_username,
