@@ -30,7 +30,7 @@ class SearchController extends Controller
             $users = $this->getGenericSearchQuery(
                 User::class,
                 $term,
-                ['id', 'name', 'calling_name', 'email']
+                Auth::user()->can('board') ? ['id', 'name', 'calling_name', 'utwente_username', 'email'] : ['id', 'name', 'calling_name', 'email']
             )?->with('media')->get()->filter(function ($item) {
                 /** @var User $item */
                 return $item->is_member;
@@ -167,7 +167,7 @@ class SearchController extends Controller
      */
     public function getUserSearch(Request $request): array
     {
-        $search_attributes = ['id', 'name', 'calling_name', 'email'];
+        $search_attributes = ['id', 'name', 'calling_name', 'utwente_username', 'email'];
         $result = [];
         $users = $this->getGenericSearchQuery(User::class, $request->input('q'), $search_attributes)?->with('media')->get() ?? [];
         foreach ($users as $user) {

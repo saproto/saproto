@@ -222,10 +222,10 @@
                                         @endif
                                     </td>
                                     <td class="utwente-username">
-                                        {{ $user->utLogin?->username }}
+                                        {{ $user->utwente_username }}
                                     </td>
                                     <td class="utwente-department">
-                                        {{ $user->utLogin?->department }}
+                                        {{ $user->utwente_department }}
                                     </td>
                                 </tr>
                             @endforeach

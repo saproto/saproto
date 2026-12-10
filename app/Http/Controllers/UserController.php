@@ -70,7 +70,9 @@ class UserController extends Controller
         $user->birthdate?->delete();
         $user->phoneNumber?->delete();
         $user->website?->delete();
-        $user->utLogin?->delete();
+        $user->utwente_username = null;
+        $user->edu_username = null;
+        $user->utwente_department = null;
         $user->tfa_totp_key = null;
 
         $user->did_study_create = false;

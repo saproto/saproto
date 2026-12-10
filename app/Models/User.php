@@ -77,7 +77,9 @@ use Spatie\Permission\Traits\HasRoles;
  * @property bool $disable_omnomcom
  * @property int $theme
  * @property bool $pref_calendar_relevant_only
- * @property UtLogin|null $utLogin
+ * @property string|null $utwente_username
+ * @property string|null $edu_username
+ * @property string|null $utwente_department
  * @property bool $did_study_create
  * @property bool $did_study_itech
  * @property string|null $tfa_totp_key
@@ -146,6 +148,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @method static Builder<static>|User whereDidStudyCreate($value)
  * @method static Builder<static>|User whereDidStudyItech($value)
  * @method static Builder<static>|User whereDisableOmnomcom($value)
+ * @method static Builder<static>|User whereDiscordId($value)
+ * @method static Builder<static>|User whereEduUsername($value)
  * @method static Builder<static>|User whereEmail($value)
  * @method static Builder<static>|User whereId($value)
  * @method static Builder<static>|User whereKeepOmnomcomHistory($value)
@@ -165,6 +169,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @method static Builder<static>|User whereTfaTotpKey($value)
  * @method static Builder<static>|User whereTheme($value)
  * @method static Builder<static>|User whereUpdatedAt($value)
+ * @method static Builder<static>|User whereUtwenteDepartment($value)
+ * @method static Builder<static>|User whereUtwenteUsername($value)
  * @method static Builder<static>|User withTrashed()
  * @method static Builder<static>|User withoutPermission($permissions)
  * @method static Builder<static>|User withoutRole($roles, $guard = null)
@@ -222,7 +228,7 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
     {
         return ! (
             $this->password ||
-            $this->utLogin ||
+            $this->edu_username ||
             Date::parse($this->created_at)->timestamp > Date::now()->subHour()->timestamp ||
             Member::withTrashed()->where('user_id', $this->id)->first() ||
             Bank::query()->where('user_id', $this->id)->first() ||
@@ -407,14 +413,6 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
     public function website(): HasOne
     {
         return $this->hasOne(Website::class);
-    }
-
-    /**
-     * @return HasOne<UtLogin, $this>
-     */
-    public function utLogin(): HasOne
-    {
-        return $this->hasOne(UtLogin::class);
     }
 
     /**
@@ -680,11 +678,8 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
             'email' => $email,
             'calling_name' => $callingName,
             'name' => $fullName,
-        ]);
-
-        $user->utLogin->create([
-            'username' => $utwenteId,
-            'email' => $utwenteEmail,
+            'utwente_username' => $utwenteId,
+            'edu_username' => $utwenteEmail,
         ]);
 
         Mail::to($user)->queue(new RegistrationConfirmation($user)->onQueue('high'));

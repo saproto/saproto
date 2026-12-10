@@ -76,10 +76,10 @@
                                         @endif
                                     </td>
                                     <td>
-                                        {{ $user->utLogin?->username }}
+                                        {{ $user->utwente_username }}
                                     </td>
                                     <td>
-                                        {{ $user->utLogin?->department }}
+                                        {{ $user->utwente_department }}
                                     </td>
                                 </tr>
                             @endforeach
