@@ -54,9 +54,7 @@ class SurfConextController extends Controller
     {
         $user = Auth::user();
 
-        $user->utwente_username = null;
-        $user->edu_username = null;
-        $user->utwente_department = null;
+        $user->utLogin?->delete();
         $user->save();
 
         Session::flash('flash_message', 'The link with your university account has been deleted.');
@@ -116,7 +114,9 @@ class SurfConextController extends Controller
      */
     protected function handleLoginUser(Request $request, mixed $utUser): RedirectResponse
     {
-        $user = User::query()->where('utwente_username', $utUser->uid)->first();
+        $user = User::query()->whereHas('utLogin', function ($q) use ($utUser) {
+            $q->where('username', $utUser->uid);
+        })->first();
 
         if (empty($user)) {
             Session::flash('flash_message', 'This University of Twente account is not registered to a user.');
@@ -140,7 +140,9 @@ class SurfConextController extends Controller
         if ($this->accountAlreadyExists($utUser->uid)) {
             Session::flash('flash_message', 'This University of Twente account is already registered to a user. We have logged you in.');
 
-            AuthController::loginUser($request, User::query()->where('utwente_username', $utUser->uid)->first());
+            AuthController::loginUser($request, User::query()->whereHas('utLogin', function ($q) use ($utUser) {
+                $q->where('username', $utUser->uid);
+            })->first());
 
             return to_route('homepage');
         }
@@ -165,15 +167,20 @@ class SurfConextController extends Controller
         // We're in a link account attempt, but it already exists. Log them in instead
         if ($this->accountAlreadyExists($utUser->uid)) {
             Session::flash('flash_message', 'This University of Twente account is already registered to a user. We have logged you in.');
-            AuthController::loginUser($request, User::query()->where('utwente_username', $utUser->uid)->first());
+            AuthController::loginUser($request, User::query()->whereHas('utLogin', function ($q) use ($utUser) {
+                $q->where('username', $utUser->uid);
+            })->first());
 
             return to_route('user::dashboard::show');
         }
 
         $user = Auth::user();
-        $user->edu_username = $utUser->email;
-        $user->utwente_username = $utUser->uid;
-        $user->save();
+        $user->updateOrCreate([
+            'user_id' => $user->id,
+        ], [
+            'username' => $utUser->uid,
+            'email' => $utUser->email,
+        ]);
 
         Session::flash('flash_message', 'Successfully linked your University of Twente account.');
 
@@ -187,6 +194,8 @@ class SurfConextController extends Controller
      */
     protected function accountAlreadyExists(string $utwenteId): bool
     {
-        return User::query()->where('utwente_username', $utwenteId)->exists();
+        return User::query()->whereHas('utLogin', function ($q) use ($utwenteId) {
+            $q->where('username', $utwenteId);
+        })->exists();
     }
 }
