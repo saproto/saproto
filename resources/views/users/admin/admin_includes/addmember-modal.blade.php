@@ -23,7 +23,7 @@
                 </div>
                 <div class="modal-body">
                     <ul>
-                        @if ($user->utwente_username == null)
+                        @if (! $user->utLogin)
                             <li class="text-warning">
                                 <strong>
                                     {{ $user->calling_name }} has no University

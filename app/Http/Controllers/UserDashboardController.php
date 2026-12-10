@@ -220,7 +220,7 @@ class UserDashboardController extends Controller
             [
                 'url' => Auth::check() ? route('user::surf::link', ['id' => $user->id, 'wizard' => 1]) : null,
                 'unlocked' => Auth::check(),
-                'done' => Auth::check() && Auth::user()->edu_username,
+                'done' => Auth::check() && Auth::user()->utLogin,
                 'heading' => 'Link your UTwente account',
                 'icon' => 'fas fa-university',
                 'text' => "If you are a student at the University of Twente, we would appreciate it if you would add your student account to your Proto account. If you don't study at the University of Twente, you can skip this step.",
