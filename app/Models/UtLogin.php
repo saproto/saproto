@@ -6,6 +6,13 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * UtLogin Model.
+ *
+ * @property string $username
+ * @property string|null $email
+ * @property string|null $department
+ **/
 #[Fillable([
     'username',
     'email',
