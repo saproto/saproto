@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use App\Http\Controllers\LdapController;
 use App\Mail\UtwenteCleanup;
-use App\Models\User;
 use App\Models\UtLogin;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
