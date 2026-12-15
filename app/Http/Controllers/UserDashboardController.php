@@ -360,7 +360,8 @@ class UserDashboardController extends Controller
         );
 
         $user->birthdate()->updateOrCreate(['user_id' => $user->id],
-            ['date' => $userdata['birthdate_verified']]
+            ['date' => $userdata['birthdate_verified'],
+                'visible' => true]
         );
 
         $user->fill($userdata);
