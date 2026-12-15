@@ -355,8 +355,14 @@ class UserDashboardController extends Controller
             return back()->withErrors($validator);
         }
 
-        $userdata['birthdate'] = Date::parse($userdata['birthdate_verified'])->format('Y-m-d');
-        $userdata['phone'] = $userdata['phone_verified'];
+        $user->phoneNumber()->updateOrCreate(['user_id' => $user->id],
+            ['number' => $userdata['phone_verified'], 'number_visible' => false]
+        );
+
+        $user->birthdate()->updateOrCreate(['user_id' => $user->id],
+            ['date' => $userdata['birthdate_verified']]
+        );
+
         $user->fill($userdata);
         $user->save();
 
