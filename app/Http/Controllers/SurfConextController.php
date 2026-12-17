@@ -175,7 +175,7 @@ class SurfConextController extends Controller
         }
 
         $user = Auth::user();
-        $user->updateOrCreate([
+        $user->utLogin()->updateOrCreate([
             'user_id' => $user->id,
         ], [
             'username' => $utUser->uid,
