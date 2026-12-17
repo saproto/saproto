@@ -202,8 +202,11 @@ class UserAdminController extends Controller
 
             return back();
         }
-
-        $user->member->until = Date::parse('Last day of September')->endOfDay()->subDay()->timestamp;
+        $date = Date::parse('Last day of September')->endOfDay()->subDay();
+        if($date->isPast()){
+            $date->addYear();
+        }
+        $user->member->until = $date->timestamp;
         $user->member->save();
         Mail::to($user)->queue(new MembershipEndSet($user)->onQueue('high'));
         Session::flash('flash_message', "End date for membership of $user->name set to the end of september!");
