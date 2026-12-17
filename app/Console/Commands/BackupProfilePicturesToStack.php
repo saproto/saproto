@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
+use Exception;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -31,8 +32,14 @@ class BackupProfilePicturesToStack extends Command
                     if (Storage::disk('stack_backup')->missing($stackPath)) {
                         $media = $user->getFirstMedia('profile_picture');
                         $file = $media->getPathRelativeToRoot();
-                        $content = Storage::disk($media->disk)->get($file);
-                        Storage::disk('stack_backup')->put($stackPath, $content);
+                        try {
+                            $content = Storage::disk($media->disk)->get($file);
+                        } catch (Exception $e) {
+                            $this->error("Failed to read file for user ID {$user->id}: ".$e->getMessage());
+                            $bar->advance();
+
+                            continue;
+                        }                        Storage::disk('stack_backup')->put($stackPath, $content);
                     }
 
                     $bar->advance();
