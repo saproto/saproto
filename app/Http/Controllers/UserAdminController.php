@@ -203,7 +203,7 @@ class UserAdminController extends Controller
             return back();
         }
         $date = Date::parse('Last day of September')->endOfDay()->subDay();
-        if($date->isPast()){
+        if ($date->isPast()) {
             $date->addYear();
         }
         $user->member->until = $date->timestamp;
