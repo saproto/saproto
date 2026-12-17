@@ -112,14 +112,13 @@ class AchievementsCron extends Command
             ->with('achievements:id')
             ->withCount(['stickers as stickers_country_count' => function ($q) {
                 $q->select(DB::raw('count(distinct stickers.country_code)'));
-            }])->withExists('stickers as has_stickers')
-            ->get();
+            }])->withExists('stickers as has_stickers');
 
         $bar = $this->output->createProgressBar($userQuery->count());
         $bar->start();
 
         $userQuery
-            ->chunkById(100, function ($users) use ($bar) {
+            ->chunkById(100, function ($users) use ($bar, $achievements) {
                 foreach ($users as $user) {
                     $alreadyAchieved = $user->achievements->pluck('id')->toArray();
                     foreach ($achievements as $id => $check) {
