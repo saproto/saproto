@@ -56,7 +56,7 @@ class AchievementsCron extends Command
         $goodIdeaCategory = FeedbackCategory::query()->where('url', 'goodideas')->first();
 
         $goodIdeaUsers = User::query()->whereHas('feedback', function ($q) use ($goodIdeaCategory) {
-            $q->where('feedback_category_id', $goodIdeaCategory->id)->where('is_approved', true);
+            $q->where('feedback_category_id', $goodIdeaCategory->id)->where('accepted', true);
         })->pluck('id')->toArray();
 
         // Define the automatic achievements and their conditions.
