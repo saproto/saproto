@@ -10,7 +10,7 @@ use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\Storage;
 
 #[Description('Backup the photos to the stack drive')]
-#[Signature('proto:backup-photos-to-stack')]
+#[Signature('proto:backup_photos_to_stack')]
 class BackupPhotosToStack extends Command
 {
     /**
