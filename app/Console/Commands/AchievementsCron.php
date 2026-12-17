@@ -10,6 +10,7 @@ use App\Models\Activity;
 use App\Models\ActivityParticipation;
 use App\Models\CommitteeMembership;
 use App\Models\Event;
+use App\Models\FeedbackCategory;
 use App\Models\OrderLine;
 use App\Models\Product;
 use App\Models\User;
@@ -52,6 +53,12 @@ class AchievementsCron extends Command
         $bigKid = $this->categoryProducts([21]);
         $goodHuman = $this->categoryProducts([28]);
 
+        $goodIdeaCategory = FeedbackCategory::query()->where('url', 'goodideas')->first();
+
+        $goodIdeaUsers = User::query()->whereHas('feedback', function ($q) use ($goodIdeaCategory) {
+            $q->where('feedback_category_id', $goodIdeaCategory->id)->where('accepted', true);
+        })->pluck('id')->toArray();
+
         // Define the automatic achievements and their conditions.
         $achievements = [
             19 => fn ($user): bool => $this->achievementBeast($user), // Achievement Beast
@@ -75,6 +82,7 @@ class AchievementsCron extends Command
             52 => fn ($user): bool => $this->nThProducts($user, [987], 777), // No Life
             53 => fn ($user): bool => $this->nThProducts($user, $goodHuman, 1), // Good Human
             54 => fn ($user): bool => $this->nThProducts($user, [39], 100), // I Am Noodle
+            56 => fn ($user): bool => $this->goodIdeas($user, $goodIdeaUsers), // Inspirational Idea
             63 => fn ($user): bool => $this->nThActivity($user, 1), // First Activity
             64 => fn ($user): bool => $this->nThActivity($user, 100), // Hundredth Activity
             66 => fn ($user): bool => $this->percentageParticipation($user, 25, $AmountOfSignupsThisMonth), // 25% Participation Trophee
@@ -96,7 +104,7 @@ class AchievementsCron extends Command
         }
 
         // Loop over all current members and check if they should earn any new achievements.
-        $users = User::withoutTrashed()
+        $userQuery = User::withoutTrashed()
             ->whereHas('member', static function ($query) {
                 $query->whereNot('membership_type', MembershipTypeEnum::PENDING);
             })
@@ -104,27 +112,30 @@ class AchievementsCron extends Command
             ->with('achievements:id')
             ->withCount(['stickers as stickers_country_count' => function ($q) {
                 $q->select(DB::raw('count(distinct stickers.country_code)'));
-            }])->withExists('stickers as has_stickers')
-            ->get();
+            }])->withExists('stickers as has_stickers');
 
-        $totalUsers = $users->count();
+        $bar = $this->output->createProgressBar($userQuery->count());
+        $bar->start();
 
-        foreach ($users as $index => $user) {
-            $this->line(($index + 1).'/'.$totalUsers.' #'.$user->id);
-            $alreadyAchieved = $user->achievements->pluck('id')->toArray();
-            foreach ($achievements as $id => $check) {
-                if (in_array($id, $alreadyAchieved)) {
-                    continue;
+        $userQuery
+            ->chunkById(100, function ($users) use ($bar, $achievements) {
+                foreach ($users as $user) {
+                    $alreadyAchieved = $user->achievements->pluck('id')->toArray();
+                    foreach ($achievements as $id => $check) {
+                        if (in_array($id, $alreadyAchieved)) {
+                            continue;
+                        }
+
+                        if (! $check($user)) {
+                            continue;
+                        }
+
+                        $this->giveAchievement($user, $id);
+                    }
+                    $bar->advance();
                 }
-
-                if (! $check($user)) {
-                    continue;
-                }
-
-                $this->giveAchievement($user, $id);
-            }
-        }
-
+            });
+        $bar->finish();
         $this->info('Finished automatically granting achievements!');
     }
 
@@ -244,6 +255,16 @@ class AchievementsCron extends Command
     private function first(User $user, array $firsts): bool
     {
         return in_array($user->id, $firsts);
+    }
+
+    /**
+     *  Inspirational Idea = have an approved good idea on the good idea feedback board.
+     *
+     * @param  int[]  $goodIdeaUsers
+     */
+    private function goodIdeas(User $user, array $goodIdeaUsers): bool
+    {
+        return in_array($user->id, $goodIdeaUsers);
     }
 
     /**
