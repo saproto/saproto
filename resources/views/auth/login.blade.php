@@ -38,6 +38,17 @@
                 placeholder="Password"
             />
 
+            <input
+                type="checkbox"
+                class="form-check-input"
+                id="remember"
+                name="remember"
+                label="Remember me"
+            />
+            <label for="remember" class="form-check-label mb-3">
+                Remember me
+            </label>
+
             <button type="submit" class="btn btn-success btn-block mb-2">
                 <i class="fas fa-unlock me-2"></i>
                 Login with Proto account

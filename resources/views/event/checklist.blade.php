@@ -116,8 +116,8 @@
 
                                     @if ($event->shouldShowDietInfo())
                                         <td>
-                                            @if ($user->hasDiet())
-                                                {!! Markdown::convert($user->diet) !!}
+                                            @if ($user->diet)
+                                                {!! Markdown::convert($user->diet->diet) !!}
                                             @endif
                                         </td>
                                     @endif

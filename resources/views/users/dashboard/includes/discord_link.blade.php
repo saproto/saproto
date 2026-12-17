@@ -5,7 +5,7 @@
     </div>
 
     <div class="card-body">
-        @if (! $user->discord_id)
+        @if (! $user->discordAccount)
             <p class="card-text">
                 <i class="fa-solid fa-xmark"></i>
                 You currently do not have a Discord account linked.
@@ -20,7 +20,7 @@
     </div>
 
     <div class="card-footer">
-        @if (! $user->discord_id)
+        @if (! $user->discordAccount)
             <a
                 href="{{ route('api::discord::redirect') }}"
                 class="btn btn-outline-info btn-block"

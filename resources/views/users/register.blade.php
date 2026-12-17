@@ -1,12 +1,19 @@
 @extends('auth.template')
 
-@push('head')
-    {!! NoCaptcha::renderJs() !!}
-@endpush
-
 @section('page-title')
     Register account
 @endsection
+
+@push('javascript')
+    <script @cspNonce>
+        window.CAP_CUSTOM_WASM_URL =
+            '{{ config('cap.url') }}/assets/cap_wasm_bg.wasm'
+        window.CAP_CUSTOM_HASHWX_URL =
+            '{{ config('cap.url') }}/assets/hashwx.wasm'
+        window.CAP_SCRIPT_NONCE = '{{ app('csp-nonce') }}'
+    </script>
+    <script @cspNonce src="{{ config('cap.url') }}/assets/widget.js"></script>
+@endpush
 
 @section('login-body')
     <form
@@ -93,7 +100,11 @@
 
         <hr />
 
-        {!! NoCaptcha::display() !!}
+        <cap-widget
+            required
+            id="cap"
+            data-cap-api-endpoint="{{ config('cap.url') }}/{{ config('cap.sitekey') }}"
+        ></cap-widget>
 
         <hr />
 

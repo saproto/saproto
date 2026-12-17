@@ -45,9 +45,6 @@ class AddressController extends Controller
         return self::saveAddressData($request, $address, $user);
     }
 
-    /**
-     * @return View|RedirectResponse
-     */
     public function edit(Request $request): RedirectResponse|Factory|\Illuminate\Contracts\View\View
     {
         $user = Auth::user();
@@ -114,10 +111,11 @@ class AddressController extends Controller
     {
         $user = Auth::user();
 
-        $user->address_visible = ! $user->address_visible;
-        $user->save();
+        $user->address->update([
+            'address_visible' => ! $user->address->address_visible,
+        ]);
 
-        Session::flash('flash_message', 'Your primary address is now '.($user->address_visible ? 'visible' : 'hidden').' for members.');
+        Session::flash('flash_message', 'Your primary address is now '.($user->address->address_visible ? 'visible' : 'hidden').' for members.');
 
         return back();
     }

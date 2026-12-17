@@ -67,18 +67,16 @@ class UserController extends Controller
 
         $user->password = null;
         $user->remember_token = null;
-        $user->birthdate = null;
-        $user->phone = null;
-        $user->website = null;
+        $user->birthdate?->delete();
+        $user->phoneNumber?->delete();
+        $user->website?->delete();
         $user->utwente_username = null;
         $user->edu_username = null;
         $user->utwente_department = null;
         $user->tfa_totp_key = null;
 
         $user->did_study_create = false;
-        $user->phone_visible = false;
-        $user->address_visible = false;
-        $user->receive_sms = false;
+        $user->address->address_visible = false;
 
         $user->email = 'deleted-'.$user->id.'@deleted.'.config('proto.emaildomain');
 

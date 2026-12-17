@@ -20,7 +20,7 @@ try {
         ->withComposerBased(laravel: true/** other options */)
         ->withCache(
             // ensure file system caching is used instead of in-memory
-            cacheDirectory: '.tmp/rector',
+            cacheDirectory: '.tmp/phplintcache/rector',
 
             // specify a path that works locally as well as on CI job runners
             cacheClass: FileCacheStorage::class
@@ -42,7 +42,7 @@ try {
             LaravelSetList::LARAVEL_TESTING,
         ])
         ->withPreparedSets(deadCode: true)
-        ->withPhpSets(php84: true)
+        ->withPhpSets(php85: true)
         ->withConfiguredRule(WhereToWhereLikeRector::class, [
             WhereToWhereLikeRector::USING_POSTGRES_DRIVER => false,
         ])

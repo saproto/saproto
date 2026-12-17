@@ -62,17 +62,13 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $last_seen_at
- * @property string|null $birthdate
- * @property string|null $phone
- * @property string|null $diet
- * @property string|null $website
- * @property bool $phone_visible
- * @property bool $address_visible
- * @property bool $receive_sms
+ * @property Birthdate|null $birthdate
+ * @property PhoneNumber|null $phoneNumber
+ * @property Diet|null $diet
+ * @property Website|null $website
  * @property bool $keep_protube_history
  * @property bool $wizard
  * @property float|null $pref_calendar_alarm
- * @property bool $show_birthday
  * @property bool $show_achievements
  * @property bool $profile_in_almanac
  * @property bool $show_omnomcom_total
@@ -90,7 +86,8 @@ use Spatie\Permission\Traits\HasRoles;
  * @property bool $signed_nda
  * @property Carbon|null $deleted_at
  * @property string|null $personal_key
- * @property string|null $discord_id
+ * @property DiscordAccount|null $discordAccount
+ * @property ForwarderEmail|null $forwarderEmail
  * @property-read Collection<int, Achievement> $achievements
  * @property-read int|null $achievements_count
  * @property-read Address|null $address
@@ -145,13 +142,11 @@ use Spatie\Permission\Traits\HasRoles;
  * @method static Builder<static>|User query()
  * @method static Builder<static>|User role($roles, $guard = null, $without = false)
  * @method static Builder<static>|User whereAddressVisible($value)
- * @method static Builder<static>|User whereBirthdate($value)
  * @method static Builder<static>|User whereCallingName($value)
  * @method static Builder<static>|User whereCreatedAt($value)
  * @method static Builder<static>|User whereDeletedAt($value)
  * @method static Builder<static>|User whereDidStudyCreate($value)
  * @method static Builder<static>|User whereDidStudyItech($value)
- * @method static Builder<static>|User whereDiet($value)
  * @method static Builder<static>|User whereDisableOmnomcom($value)
  * @method static Builder<static>|User whereDiscordId($value)
  * @method static Builder<static>|User whereEduUsername($value)
@@ -162,15 +157,12 @@ use Spatie\Permission\Traits\HasRoles;
  * @method static Builder<static>|User whereName($value)
  * @method static Builder<static>|User wherePassword($value)
  * @method static Builder<static>|User wherePersonalKey($value)
- * @method static Builder<static>|User wherePhone($value)
- * @method static Builder<static>|User wherePhoneVisible($value)
  * @method static Builder<static>|User wherePrefCalendarAlarm($value)
  * @method static Builder<static>|User wherePrefCalendarRelevantOnly($value)
  * @method static Builder<static>|User whereProfileInAlmanac($value)
  * @method static Builder<static>|User whereReceiveSms($value)
  * @method static Builder<static>|User whereRememberToken($value)
  * @method static Builder<static>|User whereShowAchievements($value)
- * @method static Builder<static>|User whereShowBirthday($value)
  * @method static Builder<static>|User whereShowOmnomcomCalories($value)
  * @method static Builder<static>|User whereShowOmnomcomTotal($value)
  * @method static Builder<static>|User whereSignedNda($value)
@@ -179,7 +171,6 @@ use Spatie\Permission\Traits\HasRoles;
  * @method static Builder<static>|User whereUpdatedAt($value)
  * @method static Builder<static>|User whereUtwenteDepartment($value)
  * @method static Builder<static>|User whereUtwenteUsername($value)
- * @method static Builder<static>|User whereWebsite($value)
  * @method static Builder<static>|User withTrashed()
  * @method static Builder<static>|User withoutPermission($permissions)
  * @method static Builder<static>|User withoutRole($roles, $guard = null)
@@ -200,7 +191,7 @@ use Spatie\Permission\Traits\HasRoles;
  */
 #[Appends(['is_member'])]
 #[Guarded(['password', 'remember_token'])]
-#[Hidden(['password', 'remember_token', 'personal_key', 'deleted_at', 'created_at', 'tfa_totp_key', 'updated_at', 'diet'])]
+#[Hidden(['password', 'remember_token', 'personal_key', 'deleted_at', 'created_at', 'tfa_totp_key', 'updated_at'])]
 #[Table(name: 'users')]
 class User extends Authenticatable implements AuthenticatableContract, CanResetPasswordContract, HasMedia, OAuthenticatable
 {
@@ -369,11 +360,59 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
     }
 
     /**
+     * @return HasOne<Diet, $this>
+     */
+    public function diet(): HasOne
+    {
+        return $this->hasOne(Diet::class);
+    }
+
+    /**
+     * @return HasOne<Birthdate, $this>
+     */
+    public function birthdate(): HasOne
+    {
+        return $this->hasOne(Birthdate::class);
+    }
+
+    /**
+     * @return HasOne<PhoneNumber, $this>
+     */
+    public function phoneNumber(): HasOne
+    {
+        return $this->hasOne(PhoneNumber::class);
+    }
+
+    /**
      * @return HasOne<Member, $this>
      */
     public function member(): HasOne
     {
         return $this->hasOne(Member::class);
+    }
+
+    /**
+     * @return HasOne<ForwarderEmail, $this>
+     */
+    public function forwarderEmail(): HasOne
+    {
+        return $this->hasOne(ForwarderEmail::class);
+    }
+
+    /**
+     * @return HasOne<DiscordAccount, $this>
+     */
+    public function discordAccount(): HasOne
+    {
+        return $this->hasOne(DiscordAccount::class);
+    }
+
+    /**
+     * @return HasOne<Website, $this>
+     */
+    public function website(): HasOne
+    {
+        return $this->hasOne(Website::class);
     }
 
     /**
@@ -475,7 +514,7 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
      */
     public function age(): int
     {
-        return Date::parse($this->birthdate)->age;
+        return $this->birthdate->date->age;
     }
 
     public function isInCommittee(Committee $committee): bool
@@ -500,25 +539,20 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
 
     public function websiteUrl(): ?string
     {
-        if (preg_match("/(?:http|https):\/\/.*/i", (string) $this->website) === 1) {
-            return $this->website;
+        if (preg_match("/(?:http|https):\/\/.*/i", (string) $this->website?->url) === 1) {
+            return $this->website?->url;
         }
 
-        return 'https://'.$this->website;
+        return 'https://'.$this->website?->url;
     }
 
     public function websiteDisplay(): ?string
     {
-        if (preg_match("/(?:http|https):\/\/(.*)/i", (string) $this->website, $matches) === 1) {
+        if (preg_match("/(?:http|https):\/\/(.*)/i", (string) $this->website?->url, $matches) === 1) {
             return $matches[1];
         }
 
-        return $this->website;
-    }
-
-    public function hasDiet(): bool
-    {
-        return str_replace(["\r", "\n", ' '], '', $this->diet) !== '';
+        return $this->website?->url;
     }
 
     /**
@@ -570,8 +604,8 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
     /** Removes user's birthdate and phone number. */
     public function clearMemberProfile(): void
     {
-        $this->birthdate = null;
-        $this->phone = null;
+        $this->birthdate?->delete();
+        $this->phoneNumber?->delete();
         $this->save();
     }
 
@@ -609,7 +643,7 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
      */
     protected function completedProfile(): Attribute
     {
-        return Attribute::make(get: fn (): bool => $this->birthdate !== null && $this->phone !== null);
+        return Attribute::make(get: fn (): bool => $this->birthdate !== null && $this->phoneNumber !== null);
     }
 
     /**
@@ -685,16 +719,12 @@ class User extends Authenticatable implements AuthenticatableContract, CanResetP
     {
         return [
             'deleted_at' => 'datetime',
-            'phone_visible' => 'boolean',
-            'address_visible' => 'boolean',
             'pref_calendar_relevant_only' => 'boolean',
             'profile_in_almanac' => 'boolean',
-            'receive_sms' => 'boolean',
             'disable_omnomcom' => 'boolean',
             'keep_omnomcom_history' => 'boolean',
             'keep_protube_history' => 'boolean',
             'show_achievements' => 'boolean',
-            'show_birthday' => 'boolean',
             'show_omnomcom_calories' => 'boolean',
             'show_omnomcom_total' => 'boolean',
             'signed_nda' => 'boolean',

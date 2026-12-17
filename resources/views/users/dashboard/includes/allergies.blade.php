@@ -3,10 +3,10 @@
 
     <div class="card-body">
         <p class="card-text">
-            @if ($user->hasDiet())
+            @if ($user->diet)
                 <em>Your allergies and/or diets are as follows:</em>
                 <br />
-                {!! Markdown::convert($user->diet) !!}
+                {!! Markdown::convert($user->diet->diet) !!}
             @else
                 <i>No information provided.</i>
             @endif
@@ -63,11 +63,8 @@
 
                     <hr />
 
-                    <textarea
-                        class="form-control"
-                        name="diet"
-                        >{{ $user->diet }}</textarea
-                    >
+                    <textarea class="form-control" name="diet">
+{{ $user->diet?->diet }}</textarea>
                 </div>
 
                 <div class="modal-footer">

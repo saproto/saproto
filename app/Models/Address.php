@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Override;
 
 /**
  * Address Model.
@@ -23,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property string $country
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property bool $address_visible
  * @property-read User|null $user
  *
  * @method static AddressFactory factory($count = null, $state = [])
@@ -50,6 +52,7 @@ class Address extends Validatable
     use HasFactory;
 
     /** @var array|string[] */
+    #[Override]
     protected array $rules = [
         'user_id' => 'required|integer',
         'street' => 'required|string',
@@ -65,5 +68,13 @@ class Address extends Validatable
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'address_visible' => 'boolean',
+        ];
     }
 }
