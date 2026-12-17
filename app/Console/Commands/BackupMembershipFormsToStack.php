@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Member;
+use Exception;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -30,8 +31,14 @@ class BackupMembershipFormsToStack extends Command
                 if (Storage::disk('stack_backup')->missing($stackPath)) {
                     $media = $member->getFirstMedia('membership_form');
                     $file = $media->getPathRelativeToRoot();
-                    $content = Storage::disk($media->disk)->get($file);
-                    Storage::disk('stack_backup')->put($stackPath, $content);
+                    try {
+                        $content = Storage::disk($media->disk)->get($file);
+                    } catch (Exception $e) {
+                        $this->error("Failed to read file for member ID {$member->id}: ".$e->getMessage());
+                        $bar->advance();
+
+                        continue;
+                    }                    Storage::disk('stack_backup')->put($stackPath, $content);
                 }
                 $bar->advance();
             }

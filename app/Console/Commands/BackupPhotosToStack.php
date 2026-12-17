@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Photo;
+use Exception;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -34,7 +35,14 @@ class BackupPhotosToStack extends Command
                     if (Storage::disk('stack_backup')->missing($stackPath)) {
                         $media = $photo->getFirstMedia('*');
                         $file = $media->getPathRelativeToRoot();
-                        $content = Storage::disk($media->disk)->get($file);
+                        try {
+                            $content = Storage::disk($media->disk)->get($file);
+                        } catch (Exception $e) {
+                            $this->error("Failed to read file for photo ID {$photo->id}: ".$e->getMessage());
+                            $bar->advance();
+
+                            continue;
+                        }
                         Storage::disk('stack_backup')->put($stackPath, $content);
                     }
 
