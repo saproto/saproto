@@ -395,7 +395,7 @@
 
             document
                 .getElementById('published-modal')
-                .addEventListener('show.bs.modal', (e) => {
+                ?.addEventListener('show.bs.modal', (e) => {
                     const footer = document.querySelector(
                         '#published-modal .modal-footer'
                     )
