@@ -36,10 +36,11 @@
         />
 
         <title>
-            @if (! App::environment('production')) 
-            [{{ strtoupper(config('app.env')) }}]
-            @endif S.A.
-            Proto | @yield('page-title', 'Default Page Title')
+            @if (! App::environment('production'))
+                [{{ strtoupper(config('app.env')) }}]
+            @endif
+            S.A. Proto |
+            @yield('page-title', 'Default Page Title')
         </title>
 
         @stack('head')
@@ -76,19 +77,14 @@
                         var n = []
                         return new Proxy(
                             function () {
-                                arguments.length &&
-                                    n.push([].slice.call(arguments))
+                                arguments.length && n.push([].slice.call(arguments))
                             },
                             {
                                 get: function (t, r) {
                                     return 'q' === r
                                         ? n
                                         : function () {
-                                              n.push(
-                                                  [r].concat(
-                                                      [].slice.call(arguments)
-                                                  )
-                                              )
+                                              n.push([r].concat([].slice.call(arguments)))
                                           }
                                 },
                                 has: function (t, r) {
@@ -99,8 +95,7 @@
                     })()
                 window.op('init', {
                     apiUrl: '{{ Config::string('proto.analytics_url') }}',
-                    clientId:
-                        '{{ Config::string('proto.analytics_client_id') }}',
+                    clientId: '{{ Config::string('proto.analytics_client_id') }}',
                     trackScreenViews: true,
                     trackOutgoingLinks: true,
                     trackAttributes: true,
