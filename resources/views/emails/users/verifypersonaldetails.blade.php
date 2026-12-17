@@ -46,9 +46,9 @@
             <strong>{{ $user->birthday }}</strong>
         @endif
 
-        @if ($user->edu_username)
+        @if ($user->utLogin)
             University account:
-            <strong>{{ $user->edu_username }}</strong>
+            <strong>{{ $user->utLogin->username }}</strong>
         @endif
 
         @if ($user->address)

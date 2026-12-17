@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use App\Http\Controllers\LdapController;
 use App\Mail\UtwenteCleanup;
-use App\Models\User;
+use App\Models\UtLogin;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -22,10 +22,10 @@ class CheckUtwenteAccounts extends Command
      */
     public function handle(): void
     {
-        $users = User::query()->whereNotNull('utwente_username')->select(['id', 'utwente_username', 'name'])->get();
+        $utLogins = UtLogin::query()->whereNotNull('username')->get();
 
-        $userSns = implode('', $users->pluck('utwente_username')->map(fn ($username): string => '(cn='.strtolower((string) $username).')')->all());
-        $this->info('Checking '.$users->count().' UTwente accounts.');
+        $userSns = implode('', $utLogins->pluck('username')->map(fn ($username): string => '(cn='.strtolower((string) $username).')')->all());
+        $this->info('Checking '.$utLogins->count().' UTwente accounts.');
 
         $unlinked = [];
 
@@ -42,15 +42,12 @@ class CheckUtwenteAccounts extends Command
 
         $remoteusers = collect($remoteusers->result)->pluck('cn');
 
-        foreach ($users as $user) {
-
-            if ($remoteusers->filter(fn ($item): bool => strtolower((string) $item) === strtolower((string) $user->utwente_username))->isEmpty()) {
-                $msg = "Not found: {$user->utwente_username} (".$user->name.')';
+        foreach ($utLogins as $login) {
+            if ($remoteusers->filter(fn ($item): bool => strtolower((string) $item) === strtolower((string) $login->username))->isEmpty()) {
+                $msg = "Not found: {$login->username} (".$login->user->name.')';
                 $this->info($msg);
                 $unlinked[] = $msg;
-                $user->utwente_username = null;
-                $user->utwente_department = null;
-                $user->save();
+                $login->delete();
             }
         }
 

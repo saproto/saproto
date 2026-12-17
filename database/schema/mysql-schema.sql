@@ -1506,9 +1506,6 @@ CREATE TABLE `users` (
   `disable_omnomcom` tinyint(1) NOT NULL DEFAULT 0,
   `theme` int(11) NOT NULL DEFAULT 0,
   `pref_calendar_relevant_only` tinyint(1) NOT NULL DEFAULT 0,
-  `utwente_username` varchar(255) DEFAULT NULL,
-  `edu_username` varchar(255) DEFAULT NULL,
-  `utwente_department` mediumtext DEFAULT NULL,
   `did_study_create` tinyint(1) NOT NULL DEFAULT 0,
   `did_study_itech` tinyint(1) NOT NULL DEFAULT 0,
   `tfa_totp_key` varchar(255) DEFAULT NULL,
@@ -1555,6 +1552,22 @@ CREATE TABLE `ut_accounts` (
   PRIMARY KEY (`id`),
   KEY `ut_accounts_member_id_foreign` (`member_id`),
   CONSTRAINT `ut_accounts_member_id_foreign` FOREIGN KEY (`member_id`) REFERENCES `members` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `ut_logins`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `ut_logins` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `username` varchar(255) NOT NULL,
+  `email` varchar(255) DEFAULT NULL,
+  `department` varchar(255) DEFAULT NULL,
+  `user_id` bigint(20) unsigned NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `ut_logins_user_id_foreign` (`user_id`),
+  CONSTRAINT `ut_logins_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `videos`;
@@ -2003,3 +2016,4 @@ INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_213858_move_
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_221742_create_phone_numbers_table',225);
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_230140_create_birthdates_table',225);
 INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_07_235622_create_websites_table',225);
+INSERT INTO `migrations` (`migration`, `batch`) VALUES ('2026_12_10_100157_create_ut_logins_table',226);

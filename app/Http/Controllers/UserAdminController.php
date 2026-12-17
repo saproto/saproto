@@ -49,7 +49,9 @@ class UserAdminController extends Controller
                 $q->whereLike('name', "%{$search}%")
                     ->orWhereLike('calling_name', "%{$search}%")
                     ->orWhereLike('email', "%{$search}%")
-                    ->orWhereLike('utwente_username', "%{$search}%")
+                    ->orWhereHas('utLogin', function (\Illuminate\Contracts\Database\Query\Builder $q) use ($search) {
+                        $q->whereLike('name', "%{$search}%");
+                    })
                     ->orWhereHas('member', static function (\Illuminate\Contracts\Database\Query\Builder $q) use ($search) {
                         $q->whereLike('proto_username', "%{$search}%");
                     });

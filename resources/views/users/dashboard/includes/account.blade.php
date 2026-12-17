@@ -132,8 +132,8 @@
                     <tr>
                         <th>University account</th>
                         <td>
-                            @if ($user->edu_username)
-                                {{ $user->utwente_username ?? $user->edu_username }}
+                            @if ($user->utLogin)
+                                {{ $user->utLogin->username ?? $user->utLogin->email }}
                                 <a
                                     class="badge rounded-pill bg-danger float-end"
                                     href="{{ route('user::surf::unlink') }}"
