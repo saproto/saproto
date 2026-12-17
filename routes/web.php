@@ -103,7 +103,6 @@ Route::middleware('forcedomain')->group(function () {
     /* --- The main route for the frontpage --- */
     Route::get('developers', [HomeController::class, 'developers']);
     Route::get('', [HomeController::class, 'show'])->name('homepage');
-    Route::get('fishcam', [HomeController::class, 'fishcam'])->middleware(['member'])->name('fishcam');
 
     Route::get('becomeamember', [UserDashboardController::class, 'becomeAMemberOf'])->name('becomeamember');
 
