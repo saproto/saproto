@@ -55,20 +55,6 @@ jobs:
           SENTRY_PROJECT: ${{ env.SENTRY_PROJECT }}
         run: npm run build
 
-      - name: Cache Playwright
-        uses: actions/cache@v6.1.0
-        id: playwright-cache
-        with:
-          path: |
-            ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-playwright-
-
-      - name: Install playwright deps
-        run: npx playwright install --with-deps chromium
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-
       - name: 🗑️ Remove storage directory
         run: rm -rf storage
 
