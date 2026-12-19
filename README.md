@@ -115,6 +115,7 @@ sail composer install
 sail artisan key:generate
 sail artisan webpush:vapid
 sail artisan migrate:fresh --seed
+sail artisan passport:keys
 ```
 
 #### Client-side dependencies
