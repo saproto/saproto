@@ -21,6 +21,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Date;
 use Random\RandomException;
@@ -85,69 +86,65 @@ class ApiController extends Controller
         // 100-70 = 30% chance the album is older than 4 years
         $old_distribution = [10, 30, 50, 70];
 
-        $photosData = $this->randomDistributedAlbum($normal_distribution);
-        $oldPhotosData = $this->randomDistributedAlbum($old_distribution);
-        if (isset($photosData['error'])) {
-            return new JsonResponse(['error' => 'Failed to retrieve "photos": '.$photosData['error']], 500);
+        $photoAlbumId = $this->randomDistributedAlbum($normal_distribution);
+        $oldAlbumId = $this->randomDistributedAlbum($old_distribution);
+        if (! $photoAlbumId || ! $oldAlbumId) {
+            return new JsonResponse(['error' => 'Failed to retrieve photos', 500]);
         }
 
-        if (isset($oldPhotosData['error'])) {
-            return new JsonResponse(['error' => 'Failed to retrieve "old_photos": '.$oldPhotosData['error']], 500);
-        }
+        $photoAlbums = PhotoAlbum::query()
+            ->withoutGlobalScopes()
+            ->whereIn('id', [$photoAlbumId, $oldAlbumId])
+            ->without('thumbPhoto')
+            ->get(['id', 'name', 'date_taken']);
 
+        $oldAlbum = $photoAlbums->where('id', $oldAlbumId)->first();
+        $album = $photoAlbums->where('id', $photoAlbumId)->first();
+
+        $photos = Photo::query()->whereIn('album_id', [$photoAlbumId, $oldAlbumId])->without('media')->reorder()->withoutGlobalScopes()->where('private', false)->get(['id', 'private', 'album_id']);
+        $photos = $photos->where('album_id', $photoAlbumId)->random(6)->merge($photos->where('album_id', $oldAlbumId)->random(6));
+        $photos->load('media');
         return new JsonResponse([
-            'photos' => $photosData,
-            'old_photos' => $oldPhotosData,
+            'photos' => [
+                'photos' => $photos->where('album_id', $photoAlbumId)->map(fn (Photo $item): string => $item->getUrl(PhotoEnum::LARGE)),
+                'album_name' => $album->name,
+                'date_taken' => Date::createFromTimestamp($album->date_taken, date_default_timezone_get())->format('d-m-Y'),
+            ],
+            'old_photos' => [
+                'photos' => $photos->where('album_id', $oldAlbumId)->map(fn (Photo $item): string => $item->getUrl(PhotoEnum::LARGE)),
+                'album_name' => $oldAlbum->name,
+                'date_taken' => Date::createFromTimestamp($oldAlbum->date_taken, date_default_timezone_get())->format('d-m-Y'),
+            ],
         ]);
     }
 
     /**
      * @param  array{0: int, 1: int, 2: int, 3: int}  $numbers
-     * @return array{photos: Collection<int, string>, album_name: string, date_taken: non-falsy-string}|array{error: string}
      *
      * @throws RandomException
      */
-    private function randomDistributedAlbum(array $numbers): array
+    private function randomDistributedAlbum(array $numbers): int
     {
         $privateQuery = PhotoAlbum::query()
             ->withoutGlobalScopes()
             ->where('private', false)
             ->where('published', true)
-            ->with(['items' => function ($q) {
-                $q->withoutGlobalScopes()->where('private', false)->reorder()->inRandomOrder()->take(6);
-            }])->without('thumbPhoto');
+            ->without('thumbPhoto');
 
         $random = random_int(1, 100);
         if ($random <= $numbers[0]) { // $numbers[0]% chance the album is from within the last year
-            $query = (clone $privateQuery)->whereBetween('date_taken', [Date::now()->subYear()->timestamp, Date::now()->timestamp]);
+            $candidates = Cache::remember('random_albums::last_year', Date::tomorrow(), fn () => (clone $privateQuery)->whereBetween('date_taken', [Date::now()->startOfDay()->subYears(1)->timestamp, Date::now()->endOfDay()->timestamp])->pluck('id'));
         } elseif ($random <= $numbers[1]) { // $numbers[1] - $numbers[0]% chance the album is from one year ago
-            $query = (clone $privateQuery)->whereBetween('date_taken', [Date::now()->subYears(2)->timestamp, Date::now()->subYear()->timestamp]);
+            $candidates = Cache::remember('random_albums::one_year', Date::tomorrow(), fn () => (clone $privateQuery)->whereBetween('date_taken', [Date::now()->startOfDay()->subYears(2)->timestamp, Date::now()->endOfDay()->subYears(1)->timestamp])->pluck('id'));
         } elseif ($random <= $numbers[2]) {// $numbers[2] - $numbers[1]% chance the album is from two years ago
-            $query = (clone $privateQuery)->whereBetween('date_taken', [Date::now()->subYears(3)->timestamp, Date::now()->subYears(2)->timestamp]);
+            $candidates = Cache::remember('random_albums::two_year', Date::tomorrow(), fn () => (clone $privateQuery)->whereBetween('date_taken', [Date::now()->startOfDay()->subYears(3)->timestamp, Date::now()->endOfDay()->subYears(2)->timestamp])->pluck('id'));
         } elseif ($random <= $numbers[3]) {// $numbers[3] - $numbers[2]% chance the album is from three years ago
-            $query = (clone $privateQuery)->whereBetween('date_taken', [Date::now()->subYears(4)->timestamp, Date::now()->subYears(3)->timestamp]);
+            $candidates = Cache::remember('random_albums::three_year', Date::tomorrow(), fn () => (clone $privateQuery)->whereBetween('date_taken', [Date::now()->startOfDay()->subYears(4)->timestamp, Date::now()->endOfDay()->subYears(3)->timestamp])->pluck('id'));
         } else {// 100 - $numbers[3]% chance the album is older than 4 years
-            $query = (clone $privateQuery)->where('date_taken', '<=', Date::now()->subYears(4)->timestamp);
+            $candidates = Cache::remember('random_albums::four_year', Date::tomorrow(), fn () => (clone $privateQuery)->where('date_taken', '<=', Date::now()->subYears(4)->timestamp)->pluck('id'));
         }
 
-        $album = $query->inRandomOrder()->first();
-
-        //        if we picked a year and therefore a query where no albums exist, pick a random public album as fallback
-        if (! $album) {
-            $album = $privateQuery->inRandomOrder()->first();
-        }
-
-        //
-        // if we still do not have an album, there are no public albums
-        if (! $album) {
-            return ['error' => 'No public photo albums found.'];
-        }
-
-        return [
-            'photos' => $album->items->map(fn (Photo $item): string => $item->getUrl(PhotoEnum::LARGE)),
-            'album_name' => $album->name,
-            'date_taken' => Date::createFromTimestamp($album->date_taken, date_default_timezone_get())->format('d-m-Y'),
-        ];
+        return $candidates->random();
     }
 
     /** @return array<string, mixed> */
