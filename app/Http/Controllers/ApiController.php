@@ -89,7 +89,7 @@ class ApiController extends Controller
         $photoAlbumId = $this->randomDistributedAlbum($normal_distribution);
         $oldAlbumId = $this->randomDistributedAlbum($old_distribution);
         if (! $photoAlbumId || ! $oldAlbumId) {
-            return new JsonResponse(['error' => 'Failed to retrieve photos', 500]);
+            return new JsonResponse(['error' => 'Failed to retrieve photos', 404]);
         }
 
         $photoAlbums = PhotoAlbum::query()
@@ -107,12 +107,12 @@ class ApiController extends Controller
 
         return new JsonResponse([
             'photos' => [
-                'photos' => $photos->where('album_id', $photoAlbumId)->map(fn (Photo $item): string => $item->getUrl(PhotoEnum::LARGE)),
+                'photos' => $photos->where('album_id', $photoAlbumId)->values()->map(fn (Photo $item): string => $item->getUrl(PhotoEnum::LARGE)),
                 'album_name' => $album->name,
                 'date_taken' => Date::createFromTimestamp($album->date_taken, date_default_timezone_get())->format('d-m-Y'),
             ],
             'old_photos' => [
-                'photos' => $photos->where('album_id', $oldAlbumId)->map(fn (Photo $item): string => $item->getUrl(PhotoEnum::LARGE)),
+                'photos' => $photos->where('album_id', $oldAlbumId)->values()->map(fn (Photo $item): string => $item->getUrl(PhotoEnum::LARGE)),
                 'album_name' => $oldAlbum->name,
                 'date_taken' => Date::createFromTimestamp($oldAlbum->date_taken, date_default_timezone_get())->format('d-m-Y'),
             ],
