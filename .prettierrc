@@ -3,14 +3,31 @@
     "tabWidth": 4,
     "semi": false,
     "singleQuote": true,
-    "plugins": ["prettier-plugin-blade", "prettier-plugin-tailwindcss"],
+    "plugins": ["prettier-plugin-blade", "prettier-plugin-tailwindcss", "@prettier/plugin-php"],
     "overrides": [
         {
             "files": [
                 "*.blade.php"
             ],
             "options": {
-                "parser": "blade"
+                "parser": "blade",
+                "htmlWhitespaceSensitivity": "css",
+                "bladePhpFormatting": "safe",
+                "bladePhpFormattingTargets": [
+                    "directiveArgs",
+                    "echo",
+                    "phpBlock",
+                    "phpTag"
+                ],
+                "bladeDirectiveCase": "preserve",
+                "bladeDirectiveArgSpacing": "space",
+                "bladeDirectiveBlockStyle": "preserve",
+                "bladeBlankLinesAroundDirectives": "preserve",
+                "bladeEchoSpacing": "preserve",
+                "bladeSlotClosingTag": "canonical",
+                "bladeVoidElementSlash": "always",
+                "bladeInsertOptionalClosingTags": false,
+                "bladeKeepHeadAndBodyAtRoot": true
             }
         }
     ]

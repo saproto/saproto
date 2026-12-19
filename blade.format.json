@@ -1,4 +1,0 @@
-{
-    "useLaravelPint": true,
-    "pintCacheDirectory": ".tmp/"
-}
