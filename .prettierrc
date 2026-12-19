@@ -20,14 +20,14 @@
                     "phpTag"
                 ],
                 "bladeDirectiveCase": "preserve",
-                "bladeDirectiveArgSpacing": "space",
+                "bladeDirectiveArgSpacing": "preserve",
                 "bladeDirectiveBlockStyle": "preserve",
                 "bladeBlankLinesAroundDirectives": "preserve",
                 "bladeEchoSpacing": "preserve",
-                "bladeSlotClosingTag": "canonical",
-                "bladeVoidElementSlash": "always",
+                "bladeSlotClosingTag": "preserve",
+                "bladeVoidElementSlash": "preserve",
                 "bladeInsertOptionalClosingTags": false,
-                "bladeKeepHeadAndBodyAtRoot": true
+                "bladeKeepHeadAndBodyAtRoot": false
             }
         }
     ]
