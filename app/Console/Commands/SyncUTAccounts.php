@@ -67,10 +67,9 @@ class SyncUTAccounts extends Command
     public function syncStudents(Builder $query, string $constraints = ''): void
     {
         // try to find the users by their student number
-        $usersById = (clone $query)->whereNotNull('utwente_username')->get();
+        $usersById = (clone $query)->whereHas('utLogin')->get();
         $this->info('Checking '.$usersById->count().' users by student number');
-        $newAccounts = $this->syncColumnToUTTrait($usersById, $this->standardQueryStringBuilder(...), $this->standardCompare(...), 'utwente_username', 'uid', $constraints);
-        UtAccount::query()->insert($newAccounts->all());
+        $newAccounts = $this->syncColumnToUTTrait($usersById, $this->standardQueryStringBuilder(...), $this->standardCompare(...), 'utLogin.username', 'uid', $constraints);        UtAccount::query()->insert($newAccounts->all());
 
         // try to find the users by their email
         $usersByEmail = (clone $query)->whereNotNull('email')->get();
