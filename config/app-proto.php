@@ -10,7 +10,6 @@ return [
     'app-url' => config('app.url'),
     'assets-domain' => env('REDIRECT_ASSETS_DOMAIN'),
 
-    'fishcam-url' => env('FISHCAM_URL'),
     /*
      * Whitelist for debug environment
      */
