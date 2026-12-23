@@ -88,7 +88,7 @@ jobs:
         run: ./vendor/bin/pint --parallel
 
       - name: Commit changes
-        uses: stefanzweifel/git-auto-commit-action@v7.2.1
+        uses: stefanzweifel/git-auto-commit-action@v7.3.1
         with:
           commit_message: PHP Automatic Fixing (Pint & Rector)
           skip_fetch: true
@@ -133,7 +133,7 @@ jobs:
         run: npx prettier --log-level warn --cache --cache-location=.tmp/lintcache/prettier-cache --write resources/
 
       - name: Commit changes
-        uses: stefanzweifel/git-auto-commit-action@v7.2.1
+        uses: stefanzweifel/git-auto-commit-action@v7.3.1
         with:
           commit_message: Automatic linting (Prettier and eslint)
           skip_fetch: true
@@ -154,7 +154,7 @@ jobs:
 
       - name: Commit changes (schema dump)
         if: steps.changes.outputs.migrations == 'true'
-        uses: stefanzweifel/git-auto-commit-action@v7.2.1
+        uses: stefanzweifel/git-auto-commit-action@v7.3.1
         with:
           commit_message: Changed sql schema (artisan dump)
           skip_fetch: true
