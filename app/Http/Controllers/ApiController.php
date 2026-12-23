@@ -102,7 +102,7 @@ class ApiController extends Controller
         $album = $photoAlbums->where('id', $photoAlbumId)->first();
 
         $photos = Photo::query()->whereIn('album_id', [$photoAlbumId, $oldAlbumId])->without('media')->reorder()->withoutGlobalScopes()->where('private', false)->get(['id', 'private', 'album_id']);
-        $photos = $photos->where('album_id', $photoAlbumId)->random(6)->merge($photos->where('album_id', $oldAlbumId)->random(6));
+        $photos = $photos->where('album_id', $photoAlbumId)->random(6)->merge($photos->where('album_id', $oldAlbumId)->random(fn (Collection $items) => min(6, count($items))));
         $photos->load('media');
 
         return new JsonResponse([
