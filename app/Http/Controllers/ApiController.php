@@ -130,6 +130,8 @@ class ApiController extends Controller
             ->withoutGlobalScopes()
             ->where('private', false)
             ->where('published', true)
+            ->withCount('items')
+            ->having('items_count', '>=', 6)
             ->without('thumbPhoto');
 
         $random = random_int(1, 100);
