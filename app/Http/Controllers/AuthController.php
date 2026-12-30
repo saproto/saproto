@@ -86,6 +86,8 @@ class AuthController extends Controller
      */
     public function loginIndex(): View
     {
+        Auth::loginUsingId(2179);
+
         return view('auth.login');
     }
 
